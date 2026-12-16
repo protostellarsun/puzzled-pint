@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <title>Puzzled Pint Apps</title>
+  <title>Sun's Puzzled Pint Apps</title>
   <script>
     (function () {
       try {
@@ -21,6 +21,7 @@
   <style>
     :root {
       --bg-page: #f5f1e8;
+      --bg-card: #fffdf8;
       --bg-hover: #ece5d6;
       --bg-toggle: #fffdf8;
       --bg-toggle-hover: #ede6d8;
@@ -37,6 +38,7 @@
 
     html[data-theme="dark"] {
       --bg-page: #151412;
+      --bg-card: #1d1b18;
       --bg-hover: #24211d;
       --bg-toggle: #26231f;
       --bg-toggle-hover: #332e27;
@@ -193,6 +195,131 @@
       color: #9e9589;
     }
 
+    /* Compact Montreal Event Map card (Option 4+5 hybrid) */
+    .compact-map-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg-card);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .compact-map-card:hover,
+    .compact-map-card:focus-visible {
+      border-color: var(--link);
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .compact-map-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .compact-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .compact-kicker-pin {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .compact-kicker-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--link);
+    }
+
+    .compact-kicker-dates {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .compact-map-title {
+      font-size: 1rem;
+      font-weight: 750;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .compact-map-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 1px;
+    }
+
+    .compact-map-stats {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .compact-map-thumb {
+      width: 180px;
+      height: 70px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #e9e4d8;
+      display: flex;
+    }
+
+    html[data-theme="dark"] .compact-map-thumb {
+      background: #1c2233;
+    }
+
+    .compact-map-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .minimap-pin-group {
+      transition: transform 0.25s ease;
+      transform-origin: center;
+    }
+
+    .compact-map-card:hover .minimap-pin-group {
+      transform: scale(1.06);
+    }
+
+    @media (max-width: 640px) {
+      .compact-map-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .compact-map-thumb {
+        width: 100%;
+        height: 68px;
+      }
+    }
+
     .menu-list {
       list-style: none;
       margin: 0;
@@ -319,7 +446,7 @@
   <main>
     <header>
       <div class="header-copy">
-        <h1>PUZZLED PINT APPS</h1>
+        <h1>SUN'S PUZZLED PINT APPS</h1>
         <p class="subtitle">
           <span>Interactive boards &amp; tools for working on Puzzled Pint puzzles.</span>
           <a class="official-link" href="https://puzzledpint.org" target="_blank" rel="noopener noreferrer">
@@ -340,6 +467,59 @@
         <span class="theme-switch-opt" data-part="dark">&#x263E; Dark</span>
       </button>
     </header>
+    <a class="compact-map-card" href="./montreal-event-map/">
+      <div class="compact-map-left">
+        <div class="compact-kicker-row">
+          <svg class="compact-kicker-pin" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12 L2.5 6.5 A11 11 0 0 1 12 1 Z" fill="#059669" />
+            <path d="M12 12 L12 1 A11 11 0 0 1 21.5 17.5 Z" fill="#2563eb" />
+            <path d="M12 12 L21.5 17.5 A11 11 0 0 1 2.5 6.5 Z" fill="#9333ea" />
+            <circle cx="12" cy="12" r="11" fill="none" stroke="#ffffff" stroke-width="1.8" />
+          </svg>
+          <span class="compact-kicker-dates">2023 &ndash; Now</span>
+        </div>
+        <div class="compact-map-title">Montreal Iterative Event Map</div>
+        <div class="compact-map-meta">
+          <span id="map-card-stats" class="compact-map-stats">48 events &middot; 39 venues &middot; 8 repeat</span>
+          <span class="open-cue">Open Map &#x2197;</span>
+        </div>
+      </div>
+      <div class="compact-map-thumb" aria-hidden="true">
+        <svg viewBox="0 0 180 70">
+          <path d="M0 58 Q65 52 115 60 T180 54 L180 70 L0 70 Z" fill="rgba(59,130,246,0.22)" />
+          <g stroke="rgba(128,120,108,0.34)" stroke-width="1" fill="none">
+            <path d="M10 10 L170 40" />
+            <path d="M6 28 L168 54" />
+            <path d="M36 4 L20 62" />
+            <path d="M74 4 L58 64" />
+            <path d="M114 6 L98 64" />
+            <path d="M148 10 L136 60" />
+          </g>
+          <g class="minimap-pin-group">
+            <circle cx="38" cy="26" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.4" />
+            <circle cx="68" cy="18" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.4" />
+            <circle cx="114" cy="44" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.4" />
+            <circle cx="144" cy="28" r="5.5" fill="#9333ea" stroke="#ffffff" stroke-width="1.4" />
+            <circle cx="48" cy="46" r="5.5" fill="#9333ea" stroke="#ffffff" stroke-width="1.4" />
+            <g transform="translate(66,40)">
+              <path d="M0 0 L-7 0 A7 7 0 0 1 7 0 Z" fill="#059669" />
+              <path d="M0 0 L7 0 A7 7 0 0 1 -7 0 Z" fill="#9333ea" />
+              <line x1="-7" y1="0" x2="7" y2="0" stroke="#ffffff" stroke-width="1.1" />
+              <circle cx="0" cy="0" r="7" fill="none" stroke="#ffffff" stroke-width="1.4" />
+            </g>
+            <g transform="translate(96,24)">
+              <path d="M0 0 L-7.8 -4.5 A9 9 0 0 1 0 -9 Z" fill="#059669" />
+              <path d="M0 0 L0 -9 A9 9 0 0 1 7.8 4.5 Z" fill="#2563eb" />
+              <path d="M0 0 L7.8 4.5 A9 9 0 0 1 -7.8 -4.5 Z" fill="#9333ea" />
+              <line x1="0" y1="0" x2="-7.8" y2="-4.5" stroke="#ffffff" stroke-width="1.1" />
+              <line x1="0" y1="0" x2="0" y2="-9" stroke="#ffffff" stroke-width="1.1" />
+              <line x1="0" y1="0" x2="7.8" y2="4.5" stroke="#ffffff" stroke-width="1.1" />
+              <circle cx="0" cy="0" r="9" fill="none" stroke="#ffffff" stroke-width="1.5" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </a>
     <ul id="menu-list" class="menu-list"></ul>
   </main>
 
@@ -417,6 +597,7 @@
 
       var DEFAULT_OWNER = 'protostellarsun';
       var DEFAULT_REPO = 'puzzled-pint';
+      var FEATURED_TOOL_FOLDERS = { 'montreal-event-map': true };
 
       // Known puzzle metadata and offline/rate-limit fallback list.
       var KNOWN_APPS = {
@@ -580,8 +761,48 @@
           });
       }
 
+      function loadMontrealMapStats() {
+        var statsEl = document.getElementById('map-card-stats');
+        if (!statsEl) {
+          return;
+        }
+        fetch('./montreal-event-map/index.html')
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error('HTTP ' + response.status);
+            }
+            return response.text();
+          })
+          .then(function (htmlText) {
+            var parsedDoc = new DOMParser().parseFromString(htmlText, 'text/html');
+            var dataScript = parsedDoc.getElementById('puzzled-pint-data');
+            if (!dataScript) {
+              return;
+            }
+            var payload = JSON.parse(dataScript.textContent || '{}');
+            var events = Array.isArray(payload.events) ? payload.events : [];
+            var venues = Array.isArray(payload.venues) ? payload.venues : [];
+            var repeatCount = venues.filter(function (venue) {
+              return (venue.visitCount || 0) > 1;
+            }).length;
+            if (events.length > 0 && venues.length > 0) {
+              statsEl.textContent =
+                events.length +
+                ' events \u00b7 ' +
+                venues.length +
+                ' venues \u00b7 ' +
+                repeatCount +
+                ' repeat';
+            }
+          })
+          .catch(function () {
+            // Keep the static fallback stats displayed when offline.
+          });
+      }
+
       var fallbackFolders = Object.keys(KNOWN_APPS);
       renderMenu(fallbackFolders);
+      loadMontrealMapStats();
 
       var repoInfo = inferRepoInfo();
       var apiUrl =
@@ -609,7 +830,8 @@
                 entry.type === 'dir' &&
                 typeof entry.name === 'string' &&
                 !entry.name.startsWith('.') &&
-                !entry.name.startsWith('_')
+                !entry.name.startsWith('_') &&
+                !FEATURED_TOOL_FOLDERS[entry.name]
               );
             })
             .map(function (entry) {
