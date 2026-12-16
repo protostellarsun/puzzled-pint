@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHYSICAL TASK — Puzzled Pint Interactive Solver</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="puzzle-data.js"></script>
+  <script defer src="puzzle-engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-block">
+        <div class="wax-seal" aria-hidden="true">
+          <span>TM</span>
+        </div>
+        <div class="title-block">
+          <div class="title-row">
+            <h1>PHYSICAL TASK</h1>
+            <span class="set-badge">Puzzled Pint &middot; Dec 2026</span>
+          </div>
+          <p class="subtitle">Pop only the correct balloons in each grid. Fastest wins.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="stopwatch" aria-label="Puzzle stopwatch">
+          <span class="stopwatch-label">TIME</span>
+          <span id="timer-display" class="stopwatch-value">00:00</span>
+          <button id="timer-toggle-btn" type="button" class="btn btn-compact" title="Start or pause timer">Start</button>
+          <button id="timer-reset-btn" type="button" class="btn btn-compact btn-ghost" title="Reset timer">Reset</button>
+        </div>
+
+        <button id="rules-toggle-btn" type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="rules-drawer">
+          Rules &amp; Shortcuts
+        </button>
+
+        <button id="theme-toggle-btn" type="button" class="btn btn-secondary" title="Toggle light/dark theme" aria-label="Toggle theme">
+          Dark Mode
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Rules & Shortcuts Drawer -->
+    <section id="rules-drawer" class="rules-drawer" hidden>
+      <div class="rules-grid">
+        <div class="rules-col">
+          <h2>Official Rules</h2>
+          <ul>
+            <li>Pop only the correct balloons in each grid. Fastest wins. Your time starts now.</li>
+            <li>The numbers outside the grids indicate the number of <strong>grid squares</strong> in that row or column that still contain <strong>inflated balloons</strong> after you&rsquo;ve popped the correct balloons.</li>
+            <li>Each balloon is either completely <strong>popped</strong> or completely <strong>inflated</strong>.</li>
+            <li>Studying the result, discover something you might have shouted while popping the balloons.</li>
+          </ul>
+        </div>
+        <div class="rules-col">
+          <h2>Controls &amp; Shortcuts</h2>
+          <ul>
+            <li><strong>Left-click / Drag</strong>: Inflate (or apply selected mode) across balloons in one smooth stroke.</li>
+            <li><strong>Right-click / Drag</strong>: Mark balloons as popped (<span aria-hidden="true">&#x2715;</span>) without opening the browser menu.</li>
+            <li><strong>Shift + Click</strong>: Clear a balloon back to undecided.</li>
+            <li><strong>Click a row or column clue</strong>: Pin/unpin a visual ruler guide across that line.</li>
+            <li><strong>Keyboard</strong>: <code>Cmd/Ctrl+Z</code> Undo, <code>Cmd/Ctrl+Shift+Z</code> / <code>Y</code> Redo, <code>S</code> Study Result, <code>1&ndash;4</code> Click Mode.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Toolbar -->
+    <nav class="toolbar" aria-label="Puzzle controls">
+      <div class="toolbar-group" role="tablist" aria-label="Grid view">
+        <button type="button" class="tab-btn is-active" data-view="both" role="tab" aria-selected="true">Both Grids</button>
+        <button type="button" class="tab-btn" data-view="left" role="tab" aria-selected="false">Grid 1</button>
+        <button type="button" class="tab-btn" data-view="right" role="tab" aria-selected="false">Grid 2</button>
+        <button type="button" class="tab-btn" data-view="example" role="tab" aria-selected="false">Example (4&times;4)</button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Click mode">
+        <span class="group-label">Click:</span>
+        <button type="button" class="mode-btn is-active" data-mode="dual" title="Left-click inflates, Right-click pops (Shortcut: 1)">L: Inflate / R: Pop</button>
+        <button type="button" class="mode-btn" data-mode="inflate" title="Left-click toggles Inflate (Shortcut: 2)">Inflate</button>
+        <button type="button" class="mode-btn" data-mode="pop" title="Left-click toggles Pop (Shortcut: 3)">Pop</button>
+        <button type="button" class="mode-btn" data-mode="cycle" title="Left-click cycles Unknown -> Inflate -> Pop (Shortcut: 4)">Cycle</button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Display options">
+        <button id="toggle-counts-btn" type="button" class="toggle-btn is-active" aria-pressed="true" title="Show live inflated/target counts on clues">
+          Counts
+        </button>
+        <button id="toggle-study-btn" type="button" class="toggle-btn" aria-pressed="false" title="High-contrast extraction view (Shortcut: S)">
+          Study Result
+        </button>
+      </div>
+
+      <div class="toolbar-group toolbar-history" aria-label="History and checkpoints">
+        <button id="undo-btn" type="button" class="btn btn-compact" disabled title="Undo (Cmd/Ctrl+Z)">Undo</button>
+        <button id="redo-btn" type="button" class="btn btn-compact" disabled title="Redo (Cmd/Ctrl+Shift+Z)">Redo</button>
+        <button id="save-checkpoint-btn" type="button" class="btn btn-compact" title="Save checkpoint for active view">Save Checkpoint</button>
+        <button id="restore-checkpoint-btn" type="button" class="btn btn-compact" disabled title="Restore saved checkpoint">Restore</button>
+        <button id="reset-active-btn" type="button" class="btn btn-compact btn-danger-ghost" title="Reset active grid(s)">Reset</button>
+      </div>
+    </nav>
+
+    <!-- Study Result Sub-bar -->
+    <div id="study-subbar" class="study-subbar" hidden>
+      <span class="study-badge">STUDY RESULT MODE</span>
+      <div class="study-controls">
+        <div class="segmented" role="group" aria-label="Highlight state">
+          <span class="group-label">Highlight:</span>
+          <button type="button" class="seg-btn is-active" data-study-target="inflated">Inflated</button>
+          <button type="button" class="seg-btn" data-study-target="popped">Popped</button>
+        </div>
+        <button id="study-hide-lines-btn" type="button" class="toggle-btn" aria-pressed="false">Hide Grid Lines</button>
+        <button id="study-tight-spacing-btn" type="button" class="toggle-btn" aria-pressed="false">Tight Grid Spacing</button>
+      </div>
+    </div>
+
+    <!-- Completion Banner -->
+    <div id="completion-banner" class="completion-banner" hidden role="status">
+      <div class="completion-text">
+        <strong id="completion-title">Grid Complete!</strong>
+        <span id="completion-message">All row and column counts match cleanly.</span>
+      </div>
+      <div class="completion-actions">
+        <button id="banner-study-btn" type="button" class="btn btn-primary btn-compact">Open Study Result</button>
+        <button id="banner-dismiss-btn" type="button" class="btn btn-ghost btn-compact" aria-label="Dismiss banner">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Status / Hover Readout -->
+    <div class="status-strip">
+      <span id="hover-readout" class="hover-readout">Hover a balloon to highlight its row &amp; column clues, or click a clue to pin a ruler guide.</span>
+      <span id="checkpoint-indicator" class="checkpoint-indicator" hidden>Checkpoint saved</span>
+    </div>
+
+    <!-- Main Grid Stage -->
+    <main id="grid-stage" class="grid-stage view-both" aria-label="Puzzle grids"></main>
+
+    <!-- Extraction Scratchpad -->
+    <section class="scratchpad" aria-label="Answer scratchpad">
+      <p class="scratchpad-prompt">
+        Studying the result, discover something you might have shouted while popping the balloons.
+      </p>
+      <div class="scratchpad-row">
+        <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+        <div class="letter-slots" role="group" aria-label="Five-letter answer scratchpad">
+          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 1" data-slot-index="0" />
+          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 2" data-slot-index="1" />
+          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 3" data-slot-index="2" />
+          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 4" data-slot-index="3" />
+          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 5" data-slot-index="4" />
+        </div>
+        <span class="quote-mark" aria-hidden="true">! &rdquo;</span>
+        <button id="clear-scratchpad-btn" type="button" class="btn btn-compact btn-ghost" title="Clear scratchpad letters">Clear</button>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>&copy; 2026 CC BY-NC-SA Intl. 4.0 Zoey Foley (Denver, CO, USA) &mdash; Puzzled Pint December 2026</span>
+    </footer>
+  </div>
+</body>
+</html>
