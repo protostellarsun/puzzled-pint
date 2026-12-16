@@ -24,7 +24,10 @@
   var appState = {
     view: 'both',
     clickMode: 'dual',
-    theme: 'light',
+    theme:
+      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light',
     showCounts: true,
     studyMode: false,
     studyTarget: 'inflated',

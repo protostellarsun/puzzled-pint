@@ -171,6 +171,18 @@ body {
   border-radius: 999px;
 }
 
+.official-pdf-link {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pinned-border);
+  text-decoration: none;
+}
+
+.official-pdf-link:hover,
+.official-pdf-link:focus-visible {
+  text-decoration: underline;
+}
+
 .subtitle {
   margin: 2px 0 0;
   font-size: 0.86rem;

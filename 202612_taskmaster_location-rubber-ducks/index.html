@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Puzzled Pint — Location: Rubber Ducks (Taskmaster)</title>
+    <meta
+      name="description"
+      content="Interactive 15-bird letter grid with highlighted wire links, live duck message strip, and confirmed Reveal Answer."
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("taskmaster-rubber-ducks-theme-v1");
+          var prefersDark =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme =
+            saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+        } catch (error) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="task-sidebar" aria-label="Taskmaster puzzle brief and controls">
+        <div class="brand-bar">
+          <div class="brand-badge">
+            <div class="wax-seal-tm" aria-hidden="true">TM</div>
+            <div>
+              <span class="brand-title">Puzzled Pint</span>
+              <span class="brand-sub">December 2026 · Taskmaster</span>
+            </div>
+          </div>
+          <div class="brand-bar-right">
+            <div class="pint-rating" title="Difficulty: 3 out of 5 pints" aria-label="Difficulty 3 out of 5">
+              <span class="pint-glass is-filled"></span>
+              <span class="pint-glass is-filled"></span>
+              <span class="pint-glass is-filled"></span>
+              <span class="pint-glass"></span>
+              <span class="pint-glass"></span>
+            </div>
+            <button
+              id="theme-toggle-btn"
+              type="button"
+              class="btn btn-secondary btn-small theme-toggle-btn"
+              aria-label="Toggle color theme"
+              aria-pressed="false"
+            >
+              ☾ Dark
+            </button>
+          </div>
+        </div>
+
+        <div class="title-block">
+          <h1 class="puzzle-heading">LOCATION: RUBBER DUCKS</h1>
+          <a
+            class="official-pdf-link"
+            href="https://puzzledpint.org/wp-content/uploads/2025/12/Taskmaster_Location.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official Puzzle PDF ↗
+          </a>
+        </div>
+
+        <section class="brief-box" aria-label="Taskmaster brief">
+          <p>Rubber ducks feature prominently in many of the tasks in the show Taskmaster.</p>
+          <p>The ducks here have gathered other feathered friends to help them.</p>
+          <p>Your task is to discover their hidden message. Fastest wins.</p>
+          <p><strong>Your time starts now.</strong></p>
+        </section>
+
+        <p class="rule-note">
+          Some (but not all) common letters are indicated by the lines between the boxes. Hover or focus any box to trace its connected wire group.
+        </p>
+
+        <div class="timer-card">
+          <div>
+            <span class="timer-label">Task Timer</span>
+            <span id="timer-display" class="timer-value" aria-live="off">00:00</span>
+          </div>
+          <button id="timer-toggle-btn" type="button" class="btn btn-secondary btn-small">
+            Pause
+          </button>
+        </div>
+
+        <section class="message-strip-card" aria-label="Hidden duck message">
+          <div class="message-strip-header">
+            <span class="message-strip-title">Hidden Message</span>
+            <span class="message-strip-hint">15 rubber ducks</span>
+          </div>
+          <div id="hidden-message-track" class="hidden-message-track"></div>
+        </section>
+
+        <label class="toggle-row">
+          <input id="auto-sync-checkbox" type="checkbox" checked />
+          <span>Auto-sync linked boxes along lines</span>
+        </label>
+
+        <div class="actions-grid">
+          <button id="fill-givens-btn" type="button" class="btn btn-secondary">
+            Copy Givens Along Lines
+          </button>
+          <button id="check-progress-btn" type="button" class="btn btn-secondary">
+            Check Progress
+          </button>
+          <button id="reset-btn" type="button" class="btn btn-secondary btn-full">
+            Reset Puzzle
+          </button>
+          <button id="reveal-trigger-btn" type="button" class="btn btn-reveal">
+            Reveal Answer
+          </button>
+        </div>
+
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <p class="attribution">
+          Puzzle © 2026 CC BY-NC-SA Intl. 4.0 · Zoey Foley (Denver, CO, USA)
+        </p>
+      </aside>
+
+      <section class="board-stage" aria-label="Interactive puzzle grid">
+        <div id="puzzle-board" class="puzzle-board"></div>
+      </section>
+    </main>
+
+    <div
+      id="reveal-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reveal-modal-title"
+      aria-describedby="reveal-modal-desc"
+      hidden
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="wax-seal-tm" aria-hidden="true">TM</div>
+          <h2 id="reveal-modal-title" class="modal-title">Open the Taskmaster's Sealed Solution?</h2>
+        </div>
+        <p id="reveal-modal-desc" class="modal-body">
+          This will fill in all 15 feathered friends and uncover the hidden message. Your timer will stop.
+        </p>
+        <div class="modal-actions">
+          <button id="reveal-cancel-btn" type="button" class="btn btn-secondary">
+            Keep Solving
+          </button>
+          <button id="reveal-confirm-btn" type="button" class="btn btn-reveal btn-modal-confirm">
+            Yes, Reveal Answer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="reset-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reset-modal-title"
+      aria-describedby="reset-modal-desc"
+      hidden
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="wax-seal-tm" aria-hidden="true">TM</div>
+          <h2 id="reset-modal-title" class="modal-title">Reset the Puzzle?</h2>
+        </div>
+        <p id="reset-modal-desc" class="modal-body">
+          This will clear all entered letters and restart your timer from 00:00.
+        </p>
+        <div class="modal-actions">
+          <button id="reset-cancel-btn" type="button" class="btn btn-secondary">
+            Keep Progress
+          </button>
+          <button id="reset-confirm-btn" type="button" class="btn btn-confirm-dark btn-modal-confirm">
+            Yes, Reset Puzzle
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

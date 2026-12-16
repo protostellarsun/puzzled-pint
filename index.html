@@ -220,10 +220,16 @@
   <script>
     (function () {
       var DEFAULT_OWNER = 'protostellarsun';
-      var DEFAULT_REPO = 'puzzled-pint-apps';
+      var DEFAULT_REPO = 'puzzled-pint';
 
       // Known puzzle metadata and offline/rate-limit fallback list.
       var KNOWN_APPS = {
+        '202612_taskmaster_location-rubber-ducks': {
+          title: '(Location) Rubber Ducks',
+          theme: 'Taskmaster',
+          dateCode: '2026 · 12',
+          description: 'Interactive 15-bird letter grid with highlighted wire links, live duck message strip, and confirmed Reveal Answer.',
+        },
         '202612_taskmaster_physical-task': {
           title: 'Physical Task',
           theme: 'Taskmaster',
@@ -259,7 +265,11 @@
             theme = titleCaseSlug(match[3]);
           }
           if (!title) {
-            title = titleCaseSlug(match[4]);
+            if (match[4].indexOf('location-') === 0) {
+              title = '(Location) ' + titleCaseSlug(match[4].slice('location-'.length));
+            } else {
+              title = titleCaseSlug(match[4]);
+            }
           }
         } else if (!title) {
           title = titleCaseSlug(folderName);
