@@ -1,166 +1,428 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PHYSICAL TASK — Puzzled Pint Interactive Solver</title>
-  <link rel="stylesheet" href="styles.css" />
-  <script defer src="puzzle-data.js"></script>
-  <script defer src="puzzle-engine.js"></script>
-  <script defer src="app.js"></script>
+  <title>Puzzled Pint Apps</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-page: #f5f1e8;
+      --bg-hover: #ece5d6;
+      --text-primary: #1a1816;
+      --text-muted: #645c53;
+      --border: #d8cfc0;
+      --badge-bg: #e2e8f0;
+      --badge-text: #334155;
+      --link: #1d4ed8;
+      --link-bg: rgba(29, 78, 216, 0.10);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #151412;
+        --bg-hover: #24211d;
+        --text-primary: #f5f1e8;
+        --text-muted: #b0a89c;
+        --border: #3d3832;
+        --badge-bg: #253040;
+        --badge-text: #cbd5e1;
+        --link: #60a5fa;
+        --link-bg: rgba(96, 165, 250, 0.14);
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 44px 20px 64px;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+    }
+
+    .official-link {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .official-link:hover,
+    .official-link:focus-visible {
+      text-decoration: underline;
+      outline: none;
+    }
+
+    .menu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .menu-list li + li {
+      border-top: 1px solid var(--border);
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 13px 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 0.12s ease;
+    }
+
+    .menu-row:hover,
+    .menu-row:focus-visible {
+      background: var(--bg-hover);
+      outline: none;
+    }
+
+    .row-meta {
+      width: 11.5rem;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .theme-badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      white-space: nowrap;
+    }
+
+    .row-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .row-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .open-cue {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--link);
+      background: var(--link-bg);
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .menu-row:hover .open-cue,
+    .menu-row:focus-visible .open-cue {
+      transform: translateX(2px);
+    }
+
+    .row-desc {
+      margin: 3px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 600px) {
+      .menu-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 12px 8px;
+      }
+
+      .row-meta {
+        width: auto;
+      }
+
+      .row-desc {
+        white-space: normal;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="brand-block">
-        <div class="wax-seal" aria-hidden="true">
-          <span>TM</span>
-        </div>
-        <div class="title-block">
-          <div class="title-row">
-            <h1>PHYSICAL TASK</h1>
-            <span class="set-badge">Puzzled Pint &middot; Dec 2026</span>
-          </div>
-          <p class="subtitle">Pop only the correct balloons in each grid. Fastest wins.</p>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <div class="stopwatch" aria-label="Puzzle stopwatch">
-          <span class="stopwatch-label">TIME</span>
-          <span id="timer-display" class="stopwatch-value">00:00</span>
-          <button id="timer-toggle-btn" type="button" class="btn btn-compact" title="Start or pause timer">Start</button>
-          <button id="timer-reset-btn" type="button" class="btn btn-compact btn-ghost" title="Reset timer">Reset</button>
-        </div>
-
-        <button id="rules-toggle-btn" type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="rules-drawer">
-          Rules &amp; Shortcuts
-        </button>
-
-        <button id="theme-toggle-btn" type="button" class="btn btn-secondary" title="Toggle light/dark theme" aria-label="Toggle theme">
-          Dark Mode
-        </button>
-      </div>
-    </header>
-
-    <!-- Collapsible Rules & Shortcuts Drawer -->
-    <section id="rules-drawer" class="rules-drawer" hidden>
-      <div class="rules-grid">
-        <div class="rules-col">
-          <h2>Official Rules</h2>
-          <ul>
-            <li>Pop only the correct balloons in each grid. Fastest wins. Your time starts now.</li>
-            <li>The numbers outside the grids indicate the number of <strong>grid squares</strong> in that row or column that still contain <strong>inflated balloons</strong> after you&rsquo;ve popped the correct balloons.</li>
-            <li>Each balloon is either completely <strong>popped</strong> or completely <strong>inflated</strong>.</li>
-            <li>Studying the result, discover something you might have shouted while popping the balloons.</li>
-          </ul>
-        </div>
-        <div class="rules-col">
-          <h2>Controls &amp; Shortcuts</h2>
-          <ul>
-            <li><strong>Left-click / Drag</strong>: Inflate (or apply selected mode) across balloons in one smooth stroke.</li>
-            <li><strong>Right-click / Drag</strong>: Mark balloons as popped (<span aria-hidden="true">&#x2715;</span>) without opening the browser menu.</li>
-            <li><strong>Shift + Click</strong>: Clear a balloon back to undecided.</li>
-            <li><strong>Click a row or column clue</strong>: Pin/unpin a visual ruler guide across that line.</li>
-            <li><strong>Keyboard</strong>: <code>Cmd/Ctrl+Z</code> Undo, <code>Cmd/Ctrl+Shift+Z</code> / <code>Y</code> Redo, <code>S</code> Study Result, <code>1&ndash;4</code> Click Mode.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Primary Toolbar -->
-    <nav class="toolbar" aria-label="Puzzle controls">
-      <div class="toolbar-group" role="tablist" aria-label="Grid view">
-        <button type="button" class="tab-btn is-active" data-view="both" role="tab" aria-selected="true">Both Grids</button>
-        <button type="button" class="tab-btn" data-view="left" role="tab" aria-selected="false">Grid 1</button>
-        <button type="button" class="tab-btn" data-view="right" role="tab" aria-selected="false">Grid 2</button>
-        <button type="button" class="tab-btn" data-view="example" role="tab" aria-selected="false">Example (4&times;4)</button>
-      </div>
-
-      <div class="toolbar-group" aria-label="Click mode">
-        <span class="group-label">Click:</span>
-        <button type="button" class="mode-btn is-active" data-mode="dual" title="Left-click inflates, Right-click pops (Shortcut: 1)">L: Inflate / R: Pop</button>
-        <button type="button" class="mode-btn" data-mode="inflate" title="Left-click toggles Inflate (Shortcut: 2)">Inflate</button>
-        <button type="button" class="mode-btn" data-mode="pop" title="Left-click toggles Pop (Shortcut: 3)">Pop</button>
-        <button type="button" class="mode-btn" data-mode="cycle" title="Left-click cycles Unknown -> Inflate -> Pop (Shortcut: 4)">Cycle</button>
-      </div>
-
-      <div class="toolbar-group" aria-label="Display options">
-        <button id="toggle-counts-btn" type="button" class="toggle-btn is-active" aria-pressed="true" title="Show live inflated/target counts on clues">
-          Counts
-        </button>
-        <button id="toggle-study-btn" type="button" class="toggle-btn" aria-pressed="false" title="High-contrast extraction view (Shortcut: S)">
-          Study Result
-        </button>
-      </div>
-
-      <div class="toolbar-group toolbar-history" aria-label="History and checkpoints">
-        <button id="undo-btn" type="button" class="btn btn-compact" disabled title="Undo (Cmd/Ctrl+Z)">Undo</button>
-        <button id="redo-btn" type="button" class="btn btn-compact" disabled title="Redo (Cmd/Ctrl+Shift+Z)">Redo</button>
-        <button id="save-checkpoint-btn" type="button" class="btn btn-compact" title="Save checkpoint for active view">Save Checkpoint</button>
-        <button id="restore-checkpoint-btn" type="button" class="btn btn-compact" disabled title="Restore saved checkpoint">Restore</button>
-        <button id="reset-active-btn" type="button" class="btn btn-compact btn-danger-ghost" title="Reset active grid(s)">Reset</button>
-      </div>
-    </nav>
-
-    <!-- Study Result Sub-bar -->
-    <div id="study-subbar" class="study-subbar" hidden>
-      <span class="study-badge">STUDY RESULT MODE</span>
-      <div class="study-controls">
-        <div class="segmented" role="group" aria-label="Highlight state">
-          <span class="group-label">Highlight:</span>
-          <button type="button" class="seg-btn is-active" data-study-target="inflated">Inflated</button>
-          <button type="button" class="seg-btn" data-study-target="popped">Popped</button>
-        </div>
-        <button id="study-hide-lines-btn" type="button" class="toggle-btn" aria-pressed="false">Hide Grid Lines</button>
-        <button id="study-tight-spacing-btn" type="button" class="toggle-btn" aria-pressed="false">Tight Grid Spacing</button>
-      </div>
-    </div>
-
-    <!-- Completion Banner -->
-    <div id="completion-banner" class="completion-banner" hidden role="status">
-      <div class="completion-text">
-        <strong id="completion-title">Grid Complete!</strong>
-        <span id="completion-message">All row and column counts match cleanly.</span>
-      </div>
-      <div class="completion-actions">
-        <button id="banner-study-btn" type="button" class="btn btn-primary btn-compact">Open Study Result</button>
-        <button id="banner-dismiss-btn" type="button" class="btn btn-ghost btn-compact" aria-label="Dismiss banner">Dismiss</button>
-      </div>
-    </div>
-
-    <!-- Status / Hover Readout -->
-    <div class="status-strip">
-      <span id="hover-readout" class="hover-readout">Hover a balloon to highlight its row &amp; column clues, or click a clue to pin a ruler guide.</span>
-      <span id="checkpoint-indicator" class="checkpoint-indicator" hidden>Checkpoint saved</span>
-    </div>
-
-    <!-- Main Grid Stage -->
-    <main id="grid-stage" class="grid-stage view-both" aria-label="Puzzle grids"></main>
-
-    <!-- Extraction Scratchpad -->
-    <section class="scratchpad" aria-label="Answer scratchpad">
-      <p class="scratchpad-prompt">
-        Studying the result, discover something you might have shouted while popping the balloons.
+  <main>
+    <header>
+      <h1>PUZZLED PINT APPS</h1>
+      <p class="subtitle">
+        <span>Interactive boards &amp; tools for working on Puzzled Pint puzzles.</span>
+        <a class="official-link" href="https://puzzledpint.org" target="_blank" rel="noopener noreferrer">
+          puzzledpint.org &#x2197;
+        </a>
       </p>
-      <div class="scratchpad-row">
-        <span class="quote-mark" aria-hidden="true">&ldquo;</span>
-        <div class="letter-slots" role="group" aria-label="Five-letter answer scratchpad">
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 1" data-slot-index="0" />
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 2" data-slot-index="1" />
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 3" data-slot-index="2" />
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 4" data-slot-index="3" />
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 5" data-slot-index="4" />
-        </div>
-        <span class="quote-mark" aria-hidden="true">! &rdquo;</span>
-        <button id="clear-scratchpad-btn" type="button" class="btn btn-compact btn-ghost" title="Clear scratchpad letters">Clear</button>
-      </div>
-    </section>
+    </header>
+    <ul id="menu-list" class="menu-list"></ul>
+  </main>
 
-    <footer class="app-footer">
-      <span>&copy; 2026 CC BY-NC-SA Intl. 4.0 Zoey Foley (Denver, CO, USA) &mdash; Puzzled Pint December 2026</span>
-    </footer>
-  </div>
+  <script>
+    (function () {
+      var DEFAULT_OWNER = 'protostellarsun';
+      var DEFAULT_REPO = 'puzzled-pint-apps';
+
+      // Known puzzle metadata and offline/rate-limit fallback list.
+      var KNOWN_APPS = {
+        '202612_taskmaster_physical-task': {
+          title: 'Physical Task',
+          theme: 'Taskmaster',
+          dateCode: '2026 · 12',
+          description: 'Interactive balloon-popping grid with live clue counts, ruler guides, and Study Result view.',
+        },
+      };
+
+      var extraDescriptions = {};
+
+      function titleCaseSlug(slug) {
+        return slug
+          .split(/[-_]+/)
+          .filter(Boolean)
+          .map(function (word) {
+            return word.charAt(0).toUpperCase() + word.slice(1);
+          })
+          .join(' ');
+      }
+
+      function parseFolderMetadata(folderName) {
+        var preset = KNOWN_APPS[folderName] || {};
+        var match = /^(\d{4})(\d{2})_([^_]+)_(.+)$/.exec(folderName);
+        var dateCode = preset.dateCode || '';
+        var theme = preset.theme || '';
+        var title = preset.title || '';
+
+        if (match) {
+          if (!dateCode) {
+            dateCode = match[1] + ' · ' + match[2];
+          }
+          if (!theme) {
+            theme = titleCaseSlug(match[3]);
+          }
+          if (!title) {
+            title = titleCaseSlug(match[4]);
+          }
+        } else if (!title) {
+          title = titleCaseSlug(folderName);
+        }
+
+        return {
+          folder: folderName,
+          dateCode: dateCode,
+          theme: theme,
+          title: title,
+          description: preset.description || extraDescriptions[folderName] || '',
+        };
+      }
+
+      function inferRepoInfo() {
+        var host = window.location.hostname || '';
+        var pathParts = (window.location.pathname || '').split('/').filter(Boolean);
+        if (host.endsWith('.github.io') && pathParts.length > 0) {
+          return {
+            owner: host.slice(0, host.length - '.github.io'.length),
+            repo: pathParts[0],
+          };
+        }
+        return { owner: DEFAULT_OWNER, repo: DEFAULT_REPO };
+      }
+
+      function renderMenu(folderNames) {
+        var listEl = document.getElementById('menu-list');
+        listEl.innerHTML = '';
+
+        var sorted = folderNames.slice().sort(function (first, second) {
+          return second.localeCompare(first);
+        });
+
+        sorted.forEach(function (folderName) {
+          var meta = parseFolderMetadata(folderName);
+          var listItem = document.createElement('li');
+          var rowLink = document.createElement('a');
+          rowLink.className = 'menu-row';
+          rowLink.href = './' + encodeURIComponent(meta.folder) + '/';
+
+          var leftMeta = document.createElement('div');
+          leftMeta.className = 'row-meta';
+
+          if (meta.dateCode) {
+            var dateSpan = document.createElement('span');
+            dateSpan.className = 'date-code';
+            dateSpan.textContent = meta.dateCode;
+            leftMeta.appendChild(dateSpan);
+          }
+
+          if (meta.theme) {
+            var themeBadge = document.createElement('span');
+            themeBadge.className = 'theme-badge';
+            themeBadge.textContent = meta.theme;
+            leftMeta.appendChild(themeBadge);
+          }
+
+          var rightBody = document.createElement('div');
+          rightBody.className = 'row-body';
+
+          var titleLine = document.createElement('div');
+          titleLine.className = 'row-title-line';
+
+          var titleSpan = document.createElement('span');
+          titleSpan.className = 'row-title';
+          titleSpan.textContent = meta.title;
+
+          var openCue = document.createElement('span');
+          openCue.className = 'open-cue';
+          openCue.textContent = 'Open \u2197';
+
+          titleLine.appendChild(titleSpan);
+          titleLine.appendChild(openCue);
+          rightBody.appendChild(titleLine);
+
+          if (meta.description) {
+            var descEl = document.createElement('p');
+            descEl.className = 'row-desc';
+            descEl.textContent = meta.description;
+            rightBody.appendChild(descEl);
+          }
+
+          rowLink.appendChild(leftMeta);
+          rowLink.appendChild(rightBody);
+          listItem.appendChild(rowLink);
+          listEl.appendChild(listItem);
+        });
+      }
+
+      // Extract meta[name="description"] from newly discovered subfolder index.html files.
+      function fetchSubfolderDescription(folderName, allFolders) {
+        var pageUrl = './' + encodeURIComponent(folderName) + '/index.html';
+        fetch(pageUrl)
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error('HTTP ' + response.status);
+            }
+            return response.text();
+          })
+          .then(function (htmlText) {
+            var parsedDoc = new DOMParser().parseFromString(htmlText, 'text/html');
+            var metaTag = parsedDoc.querySelector('meta[name="description"]');
+            var content = metaTag ? (metaTag.getAttribute('content') || '').trim() : '';
+            if (content) {
+              extraDescriptions[folderName] = content;
+              renderMenu(allFolders);
+            }
+          })
+          .catch(function () {
+            // Keep entry rendered cleanly even without a meta description.
+          });
+      }
+
+      var fallbackFolders = Object.keys(KNOWN_APPS);
+      renderMenu(fallbackFolders);
+
+      var repoInfo = inferRepoInfo();
+      var apiUrl =
+        'https://api.github.com/repos/' +
+        encodeURIComponent(repoInfo.owner) +
+        '/' +
+        encodeURIComponent(repoInfo.repo) +
+        '/contents';
+
+      fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+          }
+          return response.json();
+        })
+        .then(function (entries) {
+          if (!Array.isArray(entries)) {
+            return;
+          }
+          var discovered = entries
+            .filter(function (entry) {
+              return (
+                entry &&
+                entry.type === 'dir' &&
+                typeof entry.name === 'string' &&
+                !entry.name.startsWith('.') &&
+                !entry.name.startsWith('_')
+              );
+            })
+            .map(function (entry) {
+              return entry.name;
+            });
+
+          if (discovered.length > 0) {
+            renderMenu(discovered);
+            discovered.forEach(function (folderName) {
+              if (!KNOWN_APPS[folderName]) {
+                fetchSubfolderDescription(folderName, discovered);
+              }
+            });
+          }
+        })
+        .catch(function () {
+          // Keep the static fallback list rendered above if offline or rate-limited.
+        });
+    })();
+  </script>
 </body>
 </html>
