@@ -14,7 +14,7 @@ import {
 import { BoardView } from "./board-view.js";
 
 const STORAGE_KEY = "taskmaster-rubber-ducks-state-v1";
-const THEME_STORAGE_KEY = "taskmaster-rubber-ducks-theme-v1";
+const THEME_STORAGE_KEY = "puzzled-pint-theme";
 
 const graph = buildPuzzleGraph();
 
@@ -635,8 +635,8 @@ function syncThemeToggleUi() {
     return;
   }
   const isDark = getCurrentTheme() === "dark";
-  elements.themeToggleBtn.textContent = isDark ? "☀ Light" : "☾ Dark";
-  elements.themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+  elements.themeToggleBtn.classList.toggle("is-dark", isDark);
+  elements.themeToggleBtn.setAttribute("aria-checked", String(isDark));
   elements.themeToggleBtn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
 }
 
@@ -652,8 +652,26 @@ function applyTheme(theme, persistChoice) {
   syncThemeToggleUi();
 }
 
+function readSharedTheme() {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark" || saved === "light") {
+      return saved;
+    }
+  } catch {
+    // Ignore storage restriction errors.
+  }
+  const prefersDark =
+    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return prefersDark ? "dark" : "light";
+}
+
+function syncThemeFromStorage() {
+  applyTheme(readSharedTheme(), false);
+}
+
 function initTheme() {
-  syncThemeToggleUi();
+  syncThemeFromStorage();
 
   if (elements.themeToggleBtn) {
     elements.themeToggleBtn.addEventListener("click", () => {
@@ -661,6 +679,13 @@ function initTheme() {
       applyTheme(nextTheme, true);
     });
   }
+
+  window.addEventListener("pageshow", syncThemeFromStorage);
+  window.addEventListener("storage", (event) => {
+    if (event.key === THEME_STORAGE_KEY || event.key === null) {
+      syncThemeFromStorage();
+    }
+  });
 
   if (window.matchMedia) {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");

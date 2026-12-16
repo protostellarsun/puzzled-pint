@@ -6,6 +6,19 @@
   <meta name="color-scheme" content="light dark" />
   <title>PHYSICAL TASK — Puzzled Pint</title>
   <meta name="description" content="Interactive balloon-popping grid with live clue counts, ruler guides, and Study Result view." />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('puzzled-pint-theme');
+        var prefersDark =
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme =
+          saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css" />
   <script defer src="puzzle-data.js"></script>
   <script defer src="puzzle-engine.js"></script>
@@ -48,8 +61,17 @@
           Rules &amp; Shortcuts
         </button>
 
-        <button id="theme-toggle-btn" type="button" class="btn btn-secondary" title="Toggle light/dark theme" aria-label="Toggle theme">
-          Dark Mode
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="theme-switch"
+          role="switch"
+          aria-label="Toggle dark mode"
+          aria-checked="false"
+        >
+          <span class="theme-switch-thumb" aria-hidden="true"></span>
+          <span class="theme-switch-opt" data-part="light">&#x2600; Light</span>
+          <span class="theme-switch-opt" data-part="dark">&#x263E; Dark</span>
         </button>
       </div>
     </header>

@@ -4,8 +4,31 @@
  */
 (function () {
   var STORAGE_KEY = 'physical_task_puzzle_v1';
+  var THEME_STORAGE_KEY = 'puzzled-pint-theme';
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var GRID_IDS = ['left', 'right', 'example'];
+
+  function getPreferredTheme() {
+    try {
+      var savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        return savedTheme;
+      }
+    } catch (error) {
+      // Ignore storage restriction errors.
+    }
+    var prefersDark =
+      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  }
+
+  function saveSharedTheme(theme) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch (error) {
+      // Ignore quota or storage restriction errors.
+    }
+  }
 
   var data = window.PUZZLE_DATA;
   var engine = window.PUZZLE_ENGINE;
@@ -24,10 +47,7 @@
   var appState = {
     view: 'both',
     clickMode: 'dual',
-    theme:
-      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light',
+    theme: getPreferredTheme(),
     showCounts: true,
     studyMode: false,
     studyTarget: 'inflated',
@@ -124,9 +144,6 @@
       if (['dual', 'inflate', 'pop', 'cycle'].indexOf(parsed.clickMode) !== -1) {
         appState.clickMode = parsed.clickMode;
       }
-      if (parsed.theme === 'dark' || parsed.theme === 'light') {
-        appState.theme = parsed.theme;
-      }
       if (typeof parsed.showCounts === 'boolean') {
         appState.showCounts = parsed.showCounts;
       }
@@ -176,7 +193,6 @@
       var payload = {
         view: appState.view,
         clickMode: appState.clickMode,
-        theme: appState.theme,
         showCounts: appState.showCounts,
         studyMode: appState.studyMode,
         studyTarget: appState.studyTarget,
@@ -1016,8 +1032,11 @@
   }
 
   function updateToolbarControls() {
+    var isDark = appState.theme === 'dark';
     document.documentElement.dataset.theme = appState.theme;
-    themeToggleBtn.textContent = appState.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    themeToggleBtn.classList.toggle('is-dark', isDark);
+    themeToggleBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+    themeToggleBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 
     tabButtons.forEach(function (btn) {
       var active = btn.dataset.view === appState.view;
@@ -1173,9 +1192,36 @@
 
     themeToggleBtn.addEventListener('click', function () {
       appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      saveSharedTheme(appState.theme);
       updateToolbarControls();
-      saveToStorage();
     });
+
+    window.addEventListener('pageshow', function () {
+      appState.theme = getPreferredTheme();
+      updateToolbarControls();
+    });
+
+    window.addEventListener('storage', function (event) {
+      if (event.key === THEME_STORAGE_KEY || event.key === null) {
+        appState.theme = getPreferredTheme();
+        updateToolbarControls();
+      }
+    });
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+        var savedTheme = null;
+        try {
+          savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+        } catch (error) {
+          savedTheme = null;
+        }
+        if (savedTheme !== 'dark' && savedTheme !== 'light') {
+          appState.theme = event.matches ? 'dark' : 'light';
+          updateToolbarControls();
+        }
+      });
+    }
 
     tabButtons.forEach(function (btn) {
       btn.addEventListener('click', function () {

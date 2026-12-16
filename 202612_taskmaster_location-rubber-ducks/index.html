@@ -12,7 +12,7 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem("taskmaster-rubber-ducks-theme-v1");
+          var saved = localStorage.getItem("puzzled-pint-theme");
           var prefersDark =
             window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
           document.documentElement.dataset.theme =
@@ -52,11 +52,14 @@
             <button
               id="theme-toggle-btn"
               type="button"
-              class="btn btn-secondary btn-small theme-toggle-btn"
-              aria-label="Toggle color theme"
-              aria-pressed="false"
+              class="theme-switch"
+              role="switch"
+              aria-label="Toggle dark mode"
+              aria-checked="false"
             >
-              ☾ Dark
+              <span class="theme-switch-thumb" aria-hidden="true"></span>
+              <span class="theme-switch-opt" data-part="light">&#x2600; Light</span>
+              <span class="theme-switch-opt" data-part="dark">&#x263E; Dark</span>
             </button>
           </div>
         </div>
