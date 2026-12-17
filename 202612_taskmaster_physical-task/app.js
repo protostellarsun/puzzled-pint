@@ -164,8 +164,12 @@
       }
       if (Array.isArray(parsed.scratchpad) && parsed.scratchpad.length === 5) {
         appState.scratchpad = parsed.scratchpad.map(function (letter) {
-          return typeof letter === 'string' ? letter.slice(0, 1).toUpperCase() : '';
+          var upper = typeof letter === 'string' ? letter.slice(0, 1).toUpperCase() : '';
+          return /^[A-Z]$/.test(upper) ? upper : '';
         });
+      }
+      if (['', 'left', 'right', 'both'].indexOf(parsed.bannerDismissedKey) !== -1) {
+        appState.bannerDismissedKey = parsed.bannerDismissedKey;
       }
       if (parsed.grids && typeof parsed.grids === 'object') {
         GRID_IDS.forEach(function (gridId) {
@@ -200,6 +204,7 @@
         tightSpacing: appState.tightSpacing,
         elapsedSeconds: appState.elapsedSeconds,
         scratchpad: appState.scratchpad,
+        bannerDismissedKey: appState.bannerDismissedKey,
         grids: appState.grids,
         checkpoints: appState.checkpoints,
       };
@@ -229,25 +234,42 @@
     timerToggleBtn.textContent = appState.timerRunning ? 'Pause' : 'Start';
   }
 
+  // Elapsed time uses performance.now() so system clock jumps never skew or negate the timer.
+  var timerStartedAt = 0;
+  var timerBaseSeconds = 0;
+
+  function syncElapsedFromClock() {
+    if (!appState.timerRunning) {
+      return;
+    }
+    var elapsedMs = Math.max(0, performance.now() - timerStartedAt);
+    appState.elapsedSeconds = timerBaseSeconds + Math.floor(elapsedMs / 1000);
+  }
+
   function startTimer() {
     if (appState.timerRunning) {
       return;
     }
     appState.timerRunning = true;
+    timerBaseSeconds = appState.elapsedSeconds;
+    timerStartedAt = performance.now();
     renderTimer();
+    var lastSavedSecond = appState.elapsedSeconds;
     timerIntervalId = window.setInterval(function () {
-      appState.elapsedSeconds += 1;
+      syncElapsedFromClock();
       renderTimer();
-      if (appState.elapsedSeconds % 5 === 0) {
+      if (appState.elapsedSeconds - lastSavedSecond >= 5) {
+        lastSavedSecond = appState.elapsedSeconds;
         saveToStorage();
       }
-    }, 1000);
+    }, 500);
   }
 
   function pauseTimer() {
     if (!appState.timerRunning) {
       return;
     }
+    syncElapsedFromClock();
     appState.timerRunning = false;
     if (timerIntervalId !== null) {
       window.clearInterval(timerIntervalId);
@@ -554,11 +576,45 @@
     return appState.grids[gridId];
   }
 
+  var DEFAULT_READOUT =
+    'Hover a balloon to highlight its row & column clues, or click a clue to pin a ruler guide.';
+  var noticeActive = false;
+  var noticeTimerId = null;
+  var lastHover = null;
+
+  function clearReadoutNotice() {
+    if (noticeTimerId !== null) {
+      window.clearTimeout(noticeTimerId);
+      noticeTimerId = null;
+    }
+    noticeActive = false;
+    if (lastHover && getActiveGridIds().indexOf(lastHover.gridId) !== -1) {
+      applyBalloonHover(lastHover.gridId, lastHover.balloon);
+    } else {
+      lastHover = null;
+      hoverReadoutEl.textContent = DEFAULT_READOUT;
+    }
+  }
+
+  function showReadoutNotice(message) {
+    noticeActive = true;
+    if (noticeTimerId !== null) {
+      window.clearTimeout(noticeTimerId);
+    }
+    hoverReadoutEl.textContent = message;
+    noticeTimerId = window.setTimeout(function () {
+      noticeTimerId = null;
+      noticeActive = false;
+      clearReadoutNotice();
+    }, 2400);
+  }
+
   function applyBalloonHover(gridId, balloon) {
     var ref = boardRefs[gridId];
     if (!ref) {
       return;
     }
+    lastHover = balloon !== null ? { gridId: gridId, balloon: balloon } : null;
     ref.rowClues.forEach(function (clueEl, rowIndex) {
       var touched =
         balloon !== null &&
@@ -588,9 +644,12 @@
       btn.classList.toggle('is-line-hovered', sharesRow || sharesCol);
     });
 
+    if (noticeActive) {
+      return;
+    }
+
     if (balloon === null) {
-      hoverReadoutEl.textContent =
-        'Hover a balloon to highlight its row & column clues, or click a clue to pin a ruler guide.';
+      hoverReadoutEl.textContent = DEFAULT_READOUT;
       return;
     }
 
@@ -619,9 +678,11 @@
     var pinned = appState.pinnedLines[gridId];
     ref.rowClues.forEach(function (clueEl, rowIndex) {
       clueEl.classList.toggle('is-pinned', Boolean(pinned.rows[rowIndex]));
+      clueEl.setAttribute('aria-pressed', pinned.rows[rowIndex] ? 'true' : 'false');
     });
     ref.colClues.forEach(function (clueEl, colIndex) {
       clueEl.classList.toggle('is-pinned', Boolean(pinned.cols[colIndex]));
+      clueEl.setAttribute('aria-pressed', pinned.cols[colIndex] ? 'true' : 'false');
     });
     ref.balloonButtons.forEach(function (btn, index) {
       var balloon = data[gridId].balloons[index];
@@ -644,7 +705,7 @@
   }
 
   function applyBalloonState(gridId, balloonIndex, targetState) {
-    if (gridId === 'example' && appState.showExampleSolution) {
+    if (appState.studyMode || (gridId === 'example' && appState.showExampleSolution)) {
       return false;
     }
     var states = appState.grids[gridId];
@@ -655,22 +716,122 @@
     return true;
   }
 
+  /** One undo entry can cover several grids (e.g. Reset in Both view) so a single Undo reverts it. */
+  function pushHistory(changes) {
+    if (changes.length > 0) {
+      historyManager.push({ view: appState.view, changes: changes });
+    }
+  }
+
+  function statesDiffer(first, second) {
+    return first.some(function (value, index) {
+      return value !== second[index];
+    });
+  }
+
+  function viewShowsAll(viewName, gridIds) {
+    var shown = viewName === 'both' ? ['left', 'right'] : [viewName];
+    return gridIds.every(function (gridId) {
+      return shown.indexOf(gridId) !== -1;
+    });
+  }
+
+  /**
+   * Apply an undo/redo entry, leave the PDF example preview if the example grid changed,
+   * and switch views when the affected grid is off-screen so the change is never invisible.
+   */
+  function applyHistoryEntry(entry, useAfter) {
+    var changedIds = entry.changes.map(function (change) {
+      appState.grids[change.gridId] = cloneStates(useAfter ? change.after : change.before);
+      if (change.gridId === 'example') {
+        appState.showExampleSolution = false;
+      }
+      return change.gridId;
+    });
+
+    if (!viewShowsAll(appState.view, changedIds)) {
+      if (entry.view && viewShowsAll(entry.view, changedIds)) {
+        appState.view = entry.view;
+      } else {
+        appState.view = changedIds.length === 1 ? changedIds[0] : 'both';
+      }
+    }
+
+    GRID_IDS.forEach(function (gridId) {
+      applyBalloonHover(gridId, null);
+    });
+
+    saveToStorage();
+    updateToolbarControls();
+    renderStageLayout();
+    updateCompletionBanner();
+  }
+
+  /** Study Result mode hides balloon outlines and X marks, so edits there would be blind. */
+  function isEditingBlocked(gridId) {
+    if (appState.studyMode) {
+      showReadoutNotice('Study Result mode is view-only \u2014 press S or click Study Result to edit again.');
+      return true;
+    }
+    return Boolean(gridId && gridId === 'example' && appState.showExampleSolution);
+  }
+
+  var suppressNextContextMenu = false;
+  var contextMenuResetTimerId = null;
+
   function commitDragHistory() {
     if (!activeDrag) {
       return;
     }
     if (activeDrag.changed) {
-      var afterSnapshot = cloneStates(appState.grids[activeDrag.gridId]);
-      historyManager.push({
-        gridId: activeDrag.gridId,
-        before: activeDrag.beforeSnapshot,
-        after: afterSnapshot,
-      });
+      pushHistory([
+        {
+          gridId: activeDrag.gridId,
+          before: activeDrag.beforeSnapshot,
+          after: cloneStates(appState.grids[activeDrag.gridId]),
+        },
+      ]);
       saveToStorage();
       updateHistoryControls();
       updateCompletionBanner();
     }
     activeDrag = null;
+    if (suppressNextContextMenu) {
+      if (contextMenuResetTimerId !== null) {
+        window.clearTimeout(contextMenuResetTimerId);
+      }
+      contextMenuResetTimerId = window.setTimeout(function () {
+        contextMenuResetTimerId = null;
+        if (!activeDrag) {
+          suppressNextContextMenu = false;
+        }
+      }, 50);
+    }
+  }
+
+  /**
+   * Paint every balloon under the straight segment between two pointer positions.
+   * Sampling every few pixels keeps fast swipes from skipping narrow balloons, and
+   * elementFromPoint works for touch/pen where pointerenter never fires on siblings.
+   */
+  function paintAlongSegment(gridId, fromX, fromY, toX, toY) {
+    var distance = Math.hypot(toX - fromX, toY - fromY);
+    var steps = Math.max(1, Math.ceil(distance / 6));
+    var changedAny = false;
+    for (var step = 1; step <= steps; step += 1) {
+      var sampleX = fromX + ((toX - fromX) * step) / steps;
+      var sampleY = fromY + ((toY - fromY) * step) / steps;
+      var hitElement = document.elementFromPoint(sampleX, sampleY);
+      var hitBalloon = hitElement && hitElement.closest ? hitElement.closest('.balloon-btn') : null;
+      if (!hitBalloon || hitBalloon.dataset.gridId !== gridId) {
+        continue;
+      }
+      var balloonIndex = Number(hitBalloon.dataset.balloonIndex);
+      if (applyBalloonState(gridId, balloonIndex, activeDrag.targetState)) {
+        changedAny = true;
+      }
+    }
+    return changedAny;
   }
 
   /** Build the DOM for a single grid card once and cache references for fast updates. */
@@ -719,6 +880,7 @@
       exampleToggleBtn.className = 'btn btn-compact btn-secondary';
       exampleToggleBtn.textContent = 'Show PDF Solution';
       exampleToggleBtn.addEventListener('click', function () {
+        commitDragHistory();
         appState.showExampleSolution = !appState.showExampleSolution;
         updateGridCard(gridId);
       });
@@ -810,11 +972,51 @@
     balloonGrid.className = 'balloon-grid';
     balloonGrid.style.setProperty('--rows', String(gridDef.rows));
     balloonGrid.style.setProperty('--cols', String(gridDef.cols));
-    balloonGrid.addEventListener('contextmenu', function (event) {
+    // Suppress the native menu on the whole board so a right-drag ending over a clue doesn't open it.
+    board.addEventListener('contextmenu', function (event) {
       event.preventDefault();
     });
     balloonGrid.addEventListener('pointerleave', function () {
       applyBalloonHover(gridId, null);
+      // Do not connect a re-entry point straight across clues or gaps outside the grid.
+      if (activeDrag && activeDrag.gridId === gridId) {
+        activeDrag.lastX = null;
+        activeDrag.lastY = null;
+      }
+    });
+    // Stop middle-click from starting the browser's autoscroll mode on Windows/Linux.
+    balloonGrid.addEventListener('mousedown', function (event) {
+      if (event.button === 1) {
+        event.preventDefault();
+      }
+    });
+    balloonGrid.addEventListener('pointermove', function (event) {
+      if (!activeDrag || activeDrag.gridId !== gridId || event.pointerId !== activeDrag.pointerId) {
+        return;
+      }
+      // Mouse/pen release outside the window skips pointerup; skip for touch since WebKit can report buttons === 0 mid-swipe.
+      if (event.pointerType !== 'touch' && event.buttons === 0) {
+        commitDragHistory();
+        return;
+      }
+      var samples = event.getCoalescedEvents ? event.getCoalescedEvents() : [];
+      if (samples.length === 0) {
+        samples = [event];
+      }
+      var changedAny = false;
+      samples.forEach(function (sample) {
+        var startX = activeDrag.lastX === null ? sample.clientX : activeDrag.lastX;
+        var startY = activeDrag.lastY === null ? sample.clientY : activeDrag.lastY;
+        if (paintAlongSegment(gridId, startX, startY, sample.clientX, sample.clientY)) {
+          changedAny = true;
+        }
+        activeDrag.lastX = sample.clientX;
+        activeDrag.lastY = sample.clientY;
+      });
+      if (changedAny) {
+        activeDrag.changed = true;
+        updateGridCard(gridId);
+      }
     });
 
     var balloonButtons = gridDef.balloons.map(function (balloon, index) {
@@ -824,19 +1026,20 @@
       btn.dataset.state = engine.UNKNOWN;
       btn.style.gridRow = String(balloon.row + 1) + ' / span ' + String(balloon.height);
       btn.style.gridColumn = String(balloon.col + 1) + ' / span ' + String(balloon.width);
-      btn.style.setProperty('--aspect', balloon.width + ' / ' + balloon.height);
-      btn.setAttribute(
-        'aria-label',
+      btn.dataset.gridId = gridId;
+      btn.dataset.balloonIndex = String(index);
+      btn.dataset.baseLabel =
         gridDef.title +
-          ' row ' +
-          (balloon.row + 1) +
-          ' col ' +
-          (balloon.col + 1) +
-          ' size ' +
-          balloon.height +
-          ' by ' +
-          balloon.width
-      );
+        ' row ' +
+        (balloon.row + 1) +
+        ' col ' +
+        (balloon.col + 1) +
+        ', ' +
+        balloon.height +
+        ' by ' +
+        balloon.width +
+        ' balloon';
+      btn.setAttribute('aria-label', btn.dataset.baseLabel + ', undecided');
 
       btn.appendChild(buildBalloonSvg(balloon));
 
@@ -845,25 +1048,49 @@
           return;
         }
         event.preventDefault();
-        if (gridId === 'example' && appState.showExampleSolution) {
+        // Move focus off any scratchpad input so keyboard shortcuts (S, Cmd+Z, 1-4) work right away.
+        var focused = document.activeElement;
+        if (focused && (focused.tagName === 'INPUT' || focused.tagName === 'TEXTAREA')) {
+          focused.blur();
+        }
+        // Finish any stroke whose pointerup was lost before starting a new one.
+        commitDragHistory();
+        if (isEditingBlocked(gridId)) {
           return;
+        }
+        // Touch and pen pointers are implicitly captured by the pressed button; release it
+        // so the grid-level pointermove handler can paint across neighbouring balloons.
+        if (btn.hasPointerCapture && btn.hasPointerCapture(event.pointerId)) {
+          btn.releasePointerCapture(event.pointerId);
         }
 
         var currentStates = appState.grids[gridId];
         var currentState = currentStates[index];
         var targetState;
+        var isRightClick = false;
         if (event.shiftKey || event.button === 1) {
           targetState = engine.UNKNOWN;
         } else {
-          var isRightClick = event.button === 2;
+          // macOS Ctrl+click is the trackpad equivalent of a right-click.
+          isRightClick = event.button === 2 || (event.button === 0 && event.ctrlKey);
           targetState = engine.getNextState(currentState, appState.clickMode, isRightClick);
+        }
+        if (isRightClick) {
+          if (contextMenuResetTimerId !== null) {
+            window.clearTimeout(contextMenuResetTimerId);
+            contextMenuResetTimerId = null;
+          }
+          suppressNextContextMenu = true;
         }
 
         activeDrag = {
           gridId: gridId,
+          pointerId: event.pointerId,
           targetState: targetState,
           beforeSnapshot: cloneStates(currentStates),
           changed: false,
+          lastX: event.clientX,
+          lastY: event.clientY,
         };
 
         if (applyBalloonState(gridId, index, targetState)) {
@@ -874,12 +1101,6 @@
 
       btn.addEventListener('pointerenter', function () {
         applyBalloonHover(gridId, balloon);
-        if (activeDrag && activeDrag.gridId === gridId && activeDrag.targetState) {
-          if (applyBalloonState(gridId, index, activeDrag.targetState)) {
-            activeDrag.changed = true;
-            updateGridCard(gridId);
-          }
-        }
       });
 
       btn.addEventListener('focus', function () {
@@ -893,17 +1114,23 @@
       btn.addEventListener('keydown', function (event) {
         if (event.key === ' ' || event.key === 'Enter') {
           event.preventDefault();
-          if (gridId === 'example' && appState.showExampleSolution) {
+          if (event.repeat) {
+            return;
+          }
+          commitDragHistory();
+          if (isEditingBlocked(gridId)) {
             return;
           }
           var before = cloneStates(appState.grids[gridId]);
           var next = engine.getNextState(appState.grids[gridId][index], appState.clickMode, false);
           if (applyBalloonState(gridId, index, next)) {
-            historyManager.push({
-              gridId: gridId,
-              before: before,
-              after: cloneStates(appState.grids[gridId]),
-            });
+            pushHistory([
+              {
+                gridId: gridId,
+                before: before,
+                after: cloneStates(appState.grids[gridId]),
+              },
+            ]);
             saveToStorage();
             updateGridCard(gridId);
             updateHistoryControls();
@@ -926,6 +1153,7 @@
       contradictionPill: contradictionPill,
       solvedPill: solvedPill,
       exampleToggleBtn: exampleToggleBtn,
+      cardResetBtn: cardResetBtn,
       rowClues: rowClues,
       colClues: colClues,
       balloonButtons: balloonButtons,
@@ -986,6 +1214,13 @@
       ref.exampleToggleBtn.classList.toggle('is-active', appState.showExampleSolution);
     }
 
+    if (ref.cardResetBtn) {
+      ref.cardResetBtn.disabled = appState.studyMode;
+      ref.cardResetBtn.title = appState.studyMode
+        ? 'Exit Study Result mode to reset'
+        : 'Reset ' + gridDef.title;
+    }
+
     lineStats.rows.forEach(function (lineStat, rowIndex) {
       updateClueElement(ref.rowClues[rowIndex], lineStat);
     });
@@ -996,7 +1231,8 @@
     ref.balloonButtons.forEach(function (btn, index) {
       var balloonState = states[index];
       btn.dataset.state = balloonState;
-      btn.setAttribute('aria-pressed', balloonState === engine.INFLATED ? 'true' : 'false');
+      var stateLabel = balloonState === engine.UNKNOWN ? 'undecided' : balloonState;
+      btn.setAttribute('aria-label', btn.dataset.baseLabel + ', ' + stateLabel);
     });
 
     applyPinnedRulers(gridId);
@@ -1041,7 +1277,7 @@
     tabButtons.forEach(function (btn) {
       var active = btn.dataset.view === appState.view;
       btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
 
     modeButtons.forEach(function (btn) {
@@ -1067,15 +1303,28 @@
   }
 
   function updateHistoryControls() {
-    undoBtn.disabled = !historyManager.canUndo();
-    redoBtn.disabled = !historyManager.canRedo();
+    var viewOnly = appState.studyMode;
+    undoBtn.disabled = viewOnly || !historyManager.canUndo();
+    redoBtn.disabled = viewOnly || !historyManager.canRedo();
+    resetActiveBtn.disabled = viewOnly;
+    resetActiveBtn.title = viewOnly ? 'Exit Study Result mode to reset' : 'Reset active grid(s)';
 
     var activeIds = getActiveGridIds();
     var hasCheckpoint = activeIds.some(function (gridId) {
       return Array.isArray(appState.checkpoints[gridId]);
     });
-    restoreCheckpointBtn.disabled = !hasCheckpoint;
+    restoreCheckpointBtn.disabled = viewOnly || !hasCheckpoint;
     checkpointIndicatorEl.hidden = !hasCheckpoint;
+  }
+
+  function isBannerDismissed(dismissedKey, solvedKey) {
+    if (!dismissedKey || !solvedKey) {
+      return false;
+    }
+    return (
+      dismissedKey === solvedKey ||
+      (dismissedKey === 'both' && (solvedKey === 'left' || solvedKey === 'right'))
+    );
   }
 
   function updateCompletionBanner() {
@@ -1100,7 +1349,14 @@
         'All row and column clues for Grid 2 are satisfied.';
     }
 
-    if (!solvedKey || appState.bannerDismissedKey === solvedKey) {
+    // Forget a dismissal only when nothing covered by that dismissal remains solved.
+    var prevDismissed = appState.bannerDismissedKey;
+    if (prevDismissed && !isBannerDismissed(prevDismissed, solvedKey)) {
+      appState.bannerDismissedKey = '';
+      saveToStorage();
+    }
+
+    if (!solvedKey || isBannerDismissed(appState.bannerDismissedKey, solvedKey)) {
       completionBannerEl.hidden = true;
       return;
     }
@@ -1110,30 +1366,26 @@
   }
 
   function resetGrids(gridIds) {
-    var changedAny = false;
+    commitDragHistory();
+    if (isEditingBlocked()) {
+      return;
+    }
+    var changes = [];
     gridIds.forEach(function (gridId) {
       if (gridId === 'example') {
         appState.showExampleSolution = false;
       }
       var before = cloneStates(appState.grids[gridId]);
       var fresh = engine.createInitialStates(data[gridId]);
-      var differs = before.some(function (value, index) {
-        return value !== fresh[index];
-      });
-      if (differs) {
+      if (statesDiffer(before, fresh)) {
         appState.grids[gridId] = fresh;
-        historyManager.push({
-          gridId: gridId,
-          before: before,
-          after: cloneStates(fresh),
-        });
-        changedAny = true;
+        changes.push({ gridId: gridId, before: before, after: cloneStates(fresh) });
       }
       appState.pinnedLines[gridId] = { rows: {}, cols: {} };
     });
 
-    if (changedAny) {
-      appState.bannerDismissedKey = '';
+    pushHistory(changes);
+    if (changes.length > 0) {
       saveToStorage();
     }
     renderStageLayout();
@@ -1141,28 +1393,25 @@
     updateCompletionBanner();
   }
 
+  // Undo/redo mid-stroke would snapshot a half-finished drag, so they wait until release.
   function handleUndo() {
-    var entry = historyManager.undo();
-    if (!entry) {
+    if (activeDrag || isEditingBlocked()) {
       return;
     }
-    appState.grids[entry.gridId] = cloneStates(entry.before);
-    saveToStorage();
-    updateGridCard(entry.gridId);
-    updateHistoryControls();
-    updateCompletionBanner();
+    var entry = historyManager.undo();
+    if (entry) {
+      applyHistoryEntry(entry, false);
+    }
   }
 
   function handleRedo() {
-    var entry = historyManager.redo();
-    if (!entry) {
+    if (activeDrag || isEditingBlocked()) {
       return;
     }
-    appState.grids[entry.gridId] = cloneStates(entry.after);
-    saveToStorage();
-    updateGridCard(entry.gridId);
-    updateHistoryControls();
-    updateCompletionBanner();
+    var entry = historyManager.redo();
+    if (entry) {
+      applyHistoryEntry(entry, true);
+    }
   }
 
   function renderScratchpad() {
@@ -1172,8 +1421,45 @@
   }
 
   function initDomEvents() {
-    window.addEventListener('pointerup', commitDragHistory);
-    window.addEventListener('pointercancel', commitDragHistory);
+    // Only the pointer that started the stroke may end it (a second finger lifting must not).
+    function endStrokeForPointer(event) {
+      if (activeDrag && event.pointerId !== activeDrag.pointerId) {
+        return;
+      }
+      commitDragHistory();
+    }
+    window.addEventListener('pointerup', endStrokeForPointer);
+    window.addEventListener('pointercancel', endStrokeForPointer);
+    window.addEventListener('blur', commitDragHistory);
+    window.addEventListener('contextmenu', function (event) {
+      if (suppressNextContextMenu) {
+        event.preventDefault();
+        suppressNextContextMenu = false;
+      }
+    }, true);
+    window.addEventListener('scroll', function () {
+      if (activeDrag) {
+        activeDrag.lastX = null;
+        activeDrag.lastY = null;
+      }
+    }, { capture: true, passive: true });
+
+    // Persist the clock only while running so an idle tab never overwrites another tab's progress.
+    document.addEventListener('visibilitychange', function () {
+      if (!appState.timerRunning) {
+        return;
+      }
+      syncElapsedFromClock();
+      renderTimer();
+      saveToStorage();
+    });
+    window.addEventListener('pagehide', function () {
+      if (!appState.timerRunning) {
+        return;
+      }
+      syncElapsedFromClock();
+      saveToStorage();
+    });
 
     timerToggleBtn.addEventListener('click', function () {
       if (appState.timerRunning) {
@@ -1196,8 +1482,12 @@
       updateToolbarControls();
     });
 
-    window.addEventListener('pageshow', function () {
+    window.addEventListener('pageshow', function (event) {
       appState.theme = getPreferredTheme();
+      if (event.persisted && appState.timerRunning) {
+        timerBaseSeconds = appState.elapsedSeconds;
+        timerStartedAt = performance.now();
+      }
       updateToolbarControls();
     });
 
@@ -1208,8 +1498,15 @@
       }
     });
 
-    if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+    var colorSchemeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    // Safari < 14 only supports the older addListener API on MediaQueryList.
+    var listenToColorScheme = colorSchemeQuery
+      ? (colorSchemeQuery.addEventListener
+          ? function (handler) { colorSchemeQuery.addEventListener('change', handler); }
+          : function (handler) { colorSchemeQuery.addListener(handler); })
+      : null;
+    if (listenToColorScheme) {
+      listenToColorScheme(function (event) {
         var savedTheme = null;
         try {
           savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -1225,6 +1522,10 @@
 
     tabButtons.forEach(function (btn) {
       btn.addEventListener('click', function () {
+        commitDragHistory();
+        GRID_IDS.forEach(function (gridId) {
+          applyBalloonHover(gridId, null);
+        });
         appState.view = btn.dataset.view;
         updateToolbarControls();
         renderStageLayout();
@@ -1248,7 +1549,11 @@
     });
 
     toggleStudyBtn.addEventListener('click', function () {
+      commitDragHistory();
       appState.studyMode = !appState.studyMode;
+      if (!appState.studyMode) {
+        clearReadoutNotice();
+      }
       updateToolbarControls();
       renderStageLayout();
       saveToStorage();
@@ -1289,24 +1594,33 @@
     });
 
     restoreCheckpointBtn.addEventListener('click', function () {
-      var restoredAny = false;
+      commitDragHistory();
+      if (isEditingBlocked()) {
+        return;
+      }
+      var changes = [];
+      var previewCleared = false;
       getActiveGridIds().forEach(function (gridId) {
         var saved = appState.checkpoints[gridId];
         if (!Array.isArray(saved)) {
           return;
         }
+        if (gridId === 'example' && appState.showExampleSolution) {
+          appState.showExampleSolution = false;
+          previewCleared = true;
+        }
         var before = cloneStates(appState.grids[gridId]);
-        var target = cloneStates(saved);
-        appState.grids[gridId] = target;
-        historyManager.push({
-          gridId: gridId,
-          before: before,
-          after: cloneStates(target),
-        });
-        restoredAny = true;
+        if (!statesDiffer(before, saved)) {
+          return;
+        }
+        appState.grids[gridId] = cloneStates(saved);
+        changes.push({ gridId: gridId, before: before, after: cloneStates(saved) });
       });
-      if (restoredAny) {
-        saveToStorage();
+      pushHistory(changes);
+      if (changes.length > 0 || previewCleared) {
+        if (changes.length > 0) {
+          saveToStorage();
+        }
         renderStageLayout();
         updateHistoryControls();
         updateCompletionBanner();
@@ -1318,7 +1632,10 @@
     });
 
     bannerStudyBtn.addEventListener('click', function () {
+      commitDragHistory();
       appState.studyMode = true;
+      appState.bannerDismissedKey = completionBannerEl.dataset.solvedKey || '';
+      completionBannerEl.hidden = true;
       updateToolbarControls();
       renderStageLayout();
       saveToStorage();
@@ -1327,31 +1644,125 @@
     bannerDismissBtn.addEventListener('click', function () {
       appState.bannerDismissedKey = completionBannerEl.dataset.solvedKey || '';
       completionBannerEl.hidden = true;
+      saveToStorage();
     });
 
     // Scratchpad 5-letter input handlers
-    letterSlots.forEach(function (input, index) {
-      input.addEventListener('input', function () {
-        var cleaned = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
-        if (cleaned.length > 1) {
-          for (var offset = 0; offset < cleaned.length && index + offset < letterSlots.length; offset += 1) {
-            appState.scratchpad[index + offset] = cleaned[offset];
-          }
-          renderScratchpad();
-          var nextFocus = Math.min(letterSlots.length - 1, index + cleaned.length);
-          letterSlots[nextFocus].focus();
+    function processSlotInput(input, index, inputType) {
+      var prevLetter = appState.scratchpad[index] || '';
+      var rawUpper = input.value.toUpperCase();
+      var cleaned = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+
+      if (cleaned.length === 0) {
+        var isDeletion = (inputType && inputType.indexOf('delete') === 0) || input.value === '';
+        if (isDeletion) {
+          appState.scratchpad[index] = '';
+          input.value = '';
+          saveToStorage();
         } else {
-          appState.scratchpad[index] = cleaned;
-          input.value = cleaned;
-          if (cleaned && index + 1 < letterSlots.length) {
-            letterSlots[index + 1].focus();
-          }
+          // Non-letter character typed (e.g. digit or space): restore the previous letter.
+          input.value = prevLetter;
+        }
+        return;
+      }
+
+      if (cleaned.length === 1 && cleaned === prevLetter && rawUpper !== prevLetter) {
+        // Non-letter appended beside an existing letter (e.g. "A5"): keep "A" without advancing focus.
+        input.value = prevLetter;
+        return;
+      }
+
+      var isSingleInsertType =
+        inputType === 'insertText' ||
+        inputType === 'insertCompositionText' ||
+        inputType === 'insertFromComposition';
+
+      if (cleaned.length === 2 && prevLetter && isSingleInsertType && cleaned.indexOf(prevLetter) !== -1) {
+        // Clicking or composing beside a filled slot puts the caret next to the old letter;
+        // keep only the newly entered character.
+        var nextChar = cleaned[0] === prevLetter ? cleaned[1] : cleaned[0];
+        appState.scratchpad[index] = nextChar;
+        input.value = nextChar;
+        if (index + 1 < letterSlots.length) {
+          letterSlots[index + 1].focus();
         }
         saveToStorage();
+        return;
+      }
+
+      if (cleaned.length > 1) {
+        for (var offset = 0; offset < cleaned.length && index + offset < letterSlots.length; offset += 1) {
+          appState.scratchpad[index + offset] = cleaned[offset];
+        }
+        renderScratchpad();
+        var nextFocus = Math.min(letterSlots.length - 1, index + cleaned.length);
+        letterSlots[nextFocus].focus();
+      } else {
+        appState.scratchpad[index] = cleaned;
+        input.value = cleaned;
+        if (index + 1 < letterSlots.length) {
+          letterSlots[index + 1].focus();
+        }
+      }
+      saveToStorage();
+    }
+
+    letterSlots.forEach(function (input, index) {
+      var composing = false;
+      var justEndedComposition = false;
+
+      input.addEventListener('focus', function () {
+        input.select();
+      });
+
+      input.addEventListener('compositionstart', function () {
+        composing = true;
+        justEndedComposition = false;
+      });
+
+      input.addEventListener('compositionend', function () {
+        composing = false;
+        justEndedComposition = true;
+        processSlotInput(input, index, 'insertCompositionText');
+        window.setTimeout(function () {
+          justEndedComposition = false;
+        }, 0);
+      });
+
+      input.addEventListener('input', function (event) {
+        if (composing || event.isComposing) {
+          return;
+        }
+        if (justEndedComposition) {
+          justEndedComposition = false;
+          if (input.value.toUpperCase() === (appState.scratchpad[index] || '')) {
+            return;
+          }
+        }
+        processSlotInput(input, index, event.inputType || '');
       });
 
       input.addEventListener('keydown', function (event) {
+        if (!event.metaKey && !event.ctrlKey && !event.altKey && !event.isComposing && !composing && event.key && /^[a-zA-Z]$/.test(event.key)) {
+          event.preventDefault();
+          var upper = event.key.toUpperCase();
+          appState.scratchpad[index] = upper;
+          input.value = upper;
+          if (index + 1 < letterSlots.length) {
+            letterSlots[index + 1].focus();
+          }
+          saveToStorage();
+          return;
+        }
+        if (event.key === 'Backspace' && input.value && input.selectionStart === 0 && input.selectionEnd === 0) {
+          event.preventDefault();
+          appState.scratchpad[index] = '';
+          input.value = '';
+          saveToStorage();
+          return;
+        }
         if (event.key === 'Backspace' && !input.value && index > 0) {
+          event.preventDefault();
           appState.scratchpad[index - 1] = '';
           letterSlots[index - 1].value = '';
           letterSlots[index - 1].focus();
@@ -1366,12 +1777,16 @@
       });
 
       input.addEventListener('paste', function (event) {
-        var text = (event.clipboardData || window.clipboardData).getData('text');
+        var clip = event.clipboardData || window.clipboardData;
+        if (!clip) {
+          return;
+        }
+        event.preventDefault();
+        var text = clip.getData('text');
         var letters = text.replace(/[^a-zA-Z]/g, '').toUpperCase();
         if (!letters) {
           return;
         }
-        event.preventDefault();
         for (var offset = 0; offset < letters.length && index + offset < letterSlots.length; offset += 1) {
           appState.scratchpad[index + offset] = letters[offset];
         }
@@ -1390,6 +1805,9 @@
 
     // Global keyboard shortcuts (disabled when typing inside inputs)
     document.addEventListener('keydown', function (event) {
+      if (!event.key) {
+        return;
+      }
       var tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea') {
         return;
@@ -1411,13 +1829,17 @@
         handleRedo();
         return;
       }
-      if (hasMeta || event.altKey) {
+      if (hasMeta || event.altKey || event.repeat) {
         return;
       }
 
       if (lowerKey === 's') {
         event.preventDefault();
+        commitDragHistory();
         appState.studyMode = !appState.studyMode;
+        if (!appState.studyMode) {
+          clearReadoutNotice();
+        }
         updateToolbarControls();
         renderStageLayout();
         saveToStorage();
