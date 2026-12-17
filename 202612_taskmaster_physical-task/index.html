@@ -93,7 +93,9 @@
           <ul>
             <li><strong>Left-click / Drag</strong>: Inflate (or apply selected mode) across balloons in one smooth stroke.</li>
             <li><strong>Right-click / Drag</strong>: Mark balloons as popped (<span aria-hidden="true">&#x2715;</span>) without opening the browser menu.</li>
-            <li><strong>Shift + Click</strong>: Clear a balloon back to undecided.</li>
+            <li><strong>Shift + Click</strong> or <strong>Middle-click</strong>: Clear a balloon back to undecided. On a Mac trackpad, <strong>Ctrl + Click</strong> pops like a right-click.</li>
+            <li><strong>Touch / Pen</strong>: Press and swipe across balloons to paint a stroke.</li>
+            <li><strong>Study Result</strong> mode is view-only, so the pattern can&rsquo;t be changed by accident.</li>
             <li><strong>Click a row or column clue</strong>: Pin/unpin a visual ruler guide across that line.</li>
             <li><strong>Keyboard</strong>: <code>Cmd/Ctrl+Z</code> Undo, <code>Cmd/Ctrl+Shift+Z</code> / <code>Y</code> Redo, <code>S</code> Study Result, <code>1&ndash;4</code> Click Mode.</li>
           </ul>
@@ -103,11 +105,11 @@
 
     <!-- Primary Toolbar -->
     <nav class="toolbar" aria-label="Puzzle controls">
-      <div class="toolbar-group" role="tablist" aria-label="Grid view">
-        <button type="button" class="tab-btn is-active" data-view="both" role="tab" aria-selected="true">Both Grids</button>
-        <button type="button" class="tab-btn" data-view="left" role="tab" aria-selected="false">Grid 1</button>
-        <button type="button" class="tab-btn" data-view="right" role="tab" aria-selected="false">Grid 2</button>
-        <button type="button" class="tab-btn" data-view="example" role="tab" aria-selected="false">Example (4&times;4)</button>
+      <div class="toolbar-group" role="group" aria-label="Grid view">
+        <button type="button" class="tab-btn is-active" data-view="both" aria-pressed="true">Both Grids</button>
+        <button type="button" class="tab-btn" data-view="left" aria-pressed="false">Grid 1</button>
+        <button type="button" class="tab-btn" data-view="right" aria-pressed="false">Grid 2</button>
+        <button type="button" class="tab-btn" data-view="example" aria-pressed="false">Example (4&times;4)</button>
       </div>
 
       <div class="toolbar-group" aria-label="Click mode">
@@ -164,7 +166,7 @@
 
     <!-- Status / Hover Readout -->
     <div class="status-strip">
-      <span id="hover-readout" class="hover-readout">Hover a balloon to highlight its row &amp; column clues, or click a clue to pin a ruler guide.</span>
+      <span id="hover-readout" class="hover-readout" aria-live="polite">Hover a balloon to highlight its row &amp; column clues, or click a clue to pin a ruler guide.</span>
       <span id="checkpoint-indicator" class="checkpoint-indicator" hidden>Checkpoint saved</span>
     </div>
 
@@ -179,11 +181,11 @@
       <div class="scratchpad-row">
         <span class="quote-mark" aria-hidden="true">&ldquo;</span>
         <div class="letter-slots" role="group" aria-label="Five-letter answer scratchpad">
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 1" data-slot-index="0" />
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 2" data-slot-index="1" />
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 3" data-slot-index="2" />
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 4" data-slot-index="3" />
-          <input type="text" class="letter-slot" maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter 5" data-slot-index="4" />
+          <input type="text" class="letter-slot" inputmode="text" autocomplete="off" aria-label="Letter 1" data-slot-index="0" />
+          <input type="text" class="letter-slot" inputmode="text" autocomplete="off" aria-label="Letter 2" data-slot-index="1" />
+          <input type="text" class="letter-slot" inputmode="text" autocomplete="off" aria-label="Letter 3" data-slot-index="2" />
+          <input type="text" class="letter-slot" inputmode="text" autocomplete="off" aria-label="Letter 4" data-slot-index="3" />
+          <input type="text" class="letter-slot" inputmode="text" autocomplete="off" aria-label="Letter 5" data-slot-index="4" />
         </div>
         <span class="quote-mark" aria-hidden="true">! &rdquo;</span>
         <button id="clear-scratchpad-btn" type="button" class="btn btn-compact btn-ghost" title="Clear scratchpad letters">Clear</button>

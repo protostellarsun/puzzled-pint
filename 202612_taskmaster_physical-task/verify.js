@@ -184,7 +184,7 @@ function solveUniquely(gridDef) {
   assert.strictEqual(initSummary.decidedBalloons, 0);
   assert.strictEqual(initStats.rows[0].status, 'in-progress');
 
-  // Over-fill row 0 (clue 2) with balloons 0,1,2,3 (all touch row 0, sum = 4 > 2)
+  // Over-fill row 0 (clue 2) with balloons 0,1,2 (all touch row 0, 3 squares > 2)
   var overFilled = initial.slice();
   overFilled[0] = PUZZLE_ENGINE.INFLATED;
   overFilled[1] = PUZZLE_ENGINE.INFLATED;
@@ -208,6 +208,25 @@ function solveUniquely(gridDef) {
   satisfied[1] = PUZZLE_ENGINE.INFLATED;
   var satStats = PUZZLE_ENGINE.computeLineStats(ex, satisfied);
   assert.strictEqual(satStats.rows[0].status, 'satisfied');
+
+  // Every balloon decided, but wrongly (all popped): nothing may count as solved.
+  var allPopped = initial.map(function () {
+    return PUZZLE_ENGINE.POPPED;
+  });
+  var allPoppedSummary = PUZZLE_ENGINE.computeGridSummary(ex, allPopped);
+  assert.strictEqual(allPoppedSummary.decidedBalloons, ex.balloons.length);
+  assert.strictEqual(allPoppedSummary.isSolved, false);
+  assert.ok(allPoppedSummary.contradictionCount > 0);
+
+  // The PDF's worked example must mark every line 'complete' and the grid solved.
+  var exampleSolved = initial.map(function (value, idx) {
+    return ex.exampleSolution.indexOf(idx) !== -1 ? PUZZLE_ENGINE.INFLATED : PUZZLE_ENGINE.POPPED;
+  });
+  var exampleStats = PUZZLE_ENGINE.computeLineStats(ex, exampleSolved);
+  exampleStats.rows.concat(exampleStats.cols).forEach(function (line) {
+    assert.strictEqual(line.status, 'complete');
+  });
+  assert.strictEqual(PUZZLE_ENGINE.computeGridSummary(ex, exampleSolved, exampleStats).isSolved, true);
 
   console.log('PASS engine stats & summary assertions');
 })();
@@ -236,6 +255,16 @@ function solveUniquely(gridDef) {
   history.push({ step: 3 });
   assert.strictEqual(history.canRedo(), false);
 
+  // Bounded history evicts the oldest entry when exceeding maxLength.
+  var bounded = PUZZLE_ENGINE.createHistoryManager(2);
+  bounded.push({ step: 1 });
+  bounded.push({ step: 2 });
+  bounded.push({ step: 3 });
+  assert.deepStrictEqual(bounded.sizes(), { undo: 2, redo: 0 });
+  assert.deepStrictEqual(bounded.undo(), { step: 3 });
+  assert.deepStrictEqual(bounded.undo(), { step: 2 });
+  assert.strictEqual(bounded.undo(), null);
+
   console.log('PASS interaction modes & history manager assertions');
 })();
 
@@ -248,5 +277,16 @@ function solveUniquely(gridDef) {
   assert.ok(html.indexOf('src="puzzle-engine.js"') !== -1);
   assert.ok(html.indexOf('src="app.js"') !== -1);
   assert.strictEqual(html.indexOf('type="module"'), -1, 'Avoid ES module script tags for file:// compatibility');
+  assert.ok(html.indexOf('Taskmaster_MainSet4.pdf') !== -1, 'Official puzzle PDF link must be present');
   console.log('PASS offline file:// asset compatibility check');
+})();
+
+// 5. Hidden UI must really hide: component display rules would otherwise override [hidden].
+(function testHiddenAttributeWins() {
+  var css = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
+  assert.ok(
+    /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/.test(css),
+    'styles.css needs [hidden] { display: none !important; }'
+  );
+  console.log('PASS [hidden] override check');
 })();

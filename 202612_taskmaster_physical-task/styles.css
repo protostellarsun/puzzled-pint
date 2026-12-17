@@ -14,10 +14,11 @@
   --accent-gold: #b45309;
   --accent-gold-bg: #fef3c7;
 
-  --inflated-fill: #c81e1e;
-  --inflated-fill-shade: #991b1b;
-  --inflated-cell-tint: rgba(200, 30, 30, 0.14);
-  --inflated-inner-line: rgba(255, 255, 255, 0.34);
+  /* Inflated balloons use the PDF's neutral grey so red stays reserved for conflicts. */
+  --inflated-fill: #8a857e;
+  --inflated-fill-shade: #6b665f;
+  --inflated-cell-tint: rgba(26, 24, 22, 0.08);
+  --inflated-inner-line: rgba(255, 255, 255, 0.4);
 
   --popped-bg: #f0ebe1;
   --popped-outline: rgba(26, 24, 22, 0.35);
@@ -59,9 +60,9 @@ html[data-theme="dark"] {
   --accent-gold: #f59e0b;
   --accent-gold-bg: #422006;
 
-  --inflated-fill: #dc2626;
-  --inflated-fill-shade: #991b1b;
-  --inflated-cell-tint: rgba(220, 38, 38, 0.2);
+  --inflated-fill: #8a857e;
+  --inflated-fill-shade: #6b665f;
+  --inflated-cell-tint: rgba(231, 225, 213, 0.1);
   --inflated-inner-line: rgba(255, 255, 255, 0.3);
 
   --popped-bg: #26231f;
@@ -90,6 +91,12 @@ html[data-theme="dark"] {
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* Component rules like `.grid-card { display: flex }` would otherwise beat the
+   browser's built-in `[hidden] { display: none }` and keep hidden UI visible. */
+[hidden] {
+  display: none !important;
 }
 
 body {
@@ -236,11 +243,20 @@ body {
   background: var(--bg-surface);
   color: var(--text-primary);
   cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
   white-space: nowrap;
 }
 
-.btn:hover:not(:disabled),
+/* Instant inversion prevents passing through unreadable mid-grey when toggling active tabs/buttons. */
+.btn,
+.tab-btn,
+.mode-btn,
+.toggle-btn,
+.seg-btn {
+  transition: border-color 0.14s ease, transform 0.08s ease;
+}
+
+.btn:hover:not(:disabled):not(.is-active),
 .tab-btn:hover,
 .mode-btn:hover,
 .toggle-btn:hover,
@@ -357,6 +373,7 @@ html[data-theme="dark"] .theme-switch-opt[data-part="light"],
   color: #9e9589;
 }
 
+.btn.is-active,
 .tab-btn.is-active,
 .mode-btn.is-active,
 .toggle-btn.is-active,
@@ -652,6 +669,23 @@ html[data-theme="dark"] .theme-switch-opt[data-part="light"],
   --cell-size: 70px;
 }
 
+/* Phones: trim padding and minimum cell width so a 12-column grid fits without sideways scrolling. */
+@media (max-width: 480px) {
+  .app-shell {
+    padding: 10px 10px 24px;
+  }
+
+  .grid-card {
+    padding: 8px;
+  }
+
+  .puzzle-board,
+  .grid-stage.view-single .puzzle-board {
+    --cell-size: 34px;
+    grid-template-columns: calc(var(--cell-size) * 1.05) repeat(var(--cols), minmax(22px, 1fr));
+  }
+}
+
 .board-corner {
   grid-column: 1;
   grid-row: 1;
@@ -696,6 +730,49 @@ html[data-theme="dark"] .theme-switch-opt[data-part="light"],
   display: none;
 }
 
+/* Size containment stops a row clue's text from stretching its grid row taller than the
+   balloon row beside it (on narrow screens this misaligned clues by up to ~96px).
+   Fonts then scale with the cell so the number and count still fit inside it. */
+.row-clue {
+  container-type: size;
+  overflow: hidden;
+}
+
+.row-clue .clue-number {
+  font-size: min(1.05rem, 50cqh);
+}
+
+.row-clue .clue-sub {
+  font-size: min(0.64rem, 34cqh);
+  margin-top: min(2px, 5cqh);
+}
+
+.col-clue {
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.col-clue .clue-number {
+  font-size: min(1.05rem, 60cqi);
+}
+
+.col-clue .clue-sub {
+  font-size: min(0.64rem, 36cqi);
+}
+
+/* Fallback for older browsers without container query length units (Safari < 16). */
+@supports not (font-size: 1cqh) {
+  .clue-number {
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+
+  .clue-sub {
+    font-size: 0.58rem;
+    margin-top: 1px;
+  }
+}
+
 .clue-cell.status-satisfied {
   background: var(--clue-satisfied-bg);
   color: var(--clue-satisfied-text);
@@ -732,6 +809,8 @@ html[data-theme="dark"] .theme-switch-opt[data-part="light"],
   border: 1.25px solid var(--border-thick);
   background: var(--bg-surface);
   position: relative;
+  /* Swipes paint balloons instead of panning the page or the overflow-x board. */
+  touch-action: none;
 }
 
 .balloon-btn {
@@ -866,6 +945,7 @@ html[data-theme="dark"] .theme-switch-opt[data-part="light"],
 
 .grid-stage.is-study-mode .balloon-btn {
   background: var(--study-empty);
+  cursor: default;
 }
 
 .grid-stage.is-study-mode .svg-balloon-shape,
@@ -958,7 +1038,7 @@ html[data-theme="dark"] .theme-switch-opt[data-part="light"],
 }
 
 .letter-slot:focus {
-  outline: 2px solid var(--accent-crimson);
+  outline: 2px solid var(--pinned-border);
   outline-offset: 2px;
 }
 
@@ -967,4 +1047,57 @@ html[data-theme="dark"] .theme-switch-opt[data-part="light"],
   font-size: 0.78rem;
   color: var(--text-muted);
   padding-top: 4px;
+}
+
+@media print {
+  :root,
+  html[data-theme="dark"] {
+    --bg-page: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-muted: #f4f4f4;
+    --bg-clue: #ffffff;
+    --text-primary: #000000;
+    --text-muted: #333333;
+    --border-subtle: #999999;
+    --border-thick: #000000;
+    --grid-inner-line: rgba(0, 0, 0, 0.24);
+    --inflated-fill: #8a857e;
+    --inflated-cell-tint: rgba(0, 0, 0, 0.06);
+    --inflated-inner-line: rgba(255, 255, 255, 0.4);
+    --popped-bg: #f4f4f4;
+    --popped-outline: rgba(0, 0, 0, 0.35);
+    --popped-x: #000000;
+    --study-ink: #000000;
+    --study-empty: #ffffff;
+    --clue-satisfied-bg: #f0fdf4;
+    --clue-satisfied-text: #065f46;
+    --clue-complete-bg: #ecfdf5;
+    --clue-complete-text: #064e3b;
+    --clue-contradiction-bg: #fef2f2;
+    --clue-contradiction-text: #991b1b;
+    --clue-contradiction-border: #991b1b;
+  }
+
+  .header-actions,
+  .rules-drawer,
+  .toolbar,
+  .study-subbar,
+  .completion-banner,
+  .status-strip,
+  .grid-card-meta button,
+  #clear-scratchpad-btn {
+    display: none !important;
+  }
+
+  .app-shell {
+    padding: 0;
+  }
+
+  .app-header,
+  .grid-card,
+  .scratchpad {
+    box-shadow: none;
+    border-color: #cccccc;
+    break-inside: avoid;
+  }
 }
