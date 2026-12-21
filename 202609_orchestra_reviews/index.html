@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Puzzled Pint — Reviews (Orchestra)</title>
+    <meta
+      name="description"
+      content="Interactive 16×16 word-search collision board with drag/click/keyboard line highlights, drowned-out letter badges, synced 2-column review pairs, and confirmed Reveal Answer."
+    />
+    <script>
+      (function applyInitialTheme() {
+        try {
+          var savedTheme = window.localStorage.getItem('puzzled-pint-theme');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme =
+            savedTheme === 'dark' || savedTheme === 'light'
+              ? savedTheme
+              : prefersDark
+                ? 'dark'
+                : 'light';
+        } catch (storageError) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="app-header">
+        <div class="header-meta-row">
+          <div class="set-badge-group">
+            <span class="set-pill">Puzzled Pint</span>
+            <span class="set-meta">Sep 2026 &middot; Orchestra &middot; Bonus</span>
+            <span
+              class="pint-rating"
+              role="img"
+              aria-label="Difficulty: 3 out of 5 pints"
+              title="Difficulty: 3 of 5 pints"
+            >
+              <svg viewBox="0 0 14 18" class="pint-icon is-filled" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon is-filled" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon is-filled" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+            </span>
+          </div>
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            class="theme-switch"
+            role="switch"
+            aria-label="Toggle dark mode"
+            aria-checked="false"
+          >
+            <span class="theme-switch-thumb" aria-hidden="true"></span>
+            <span class="theme-switch-opt" data-part="light">&#x2600; Light</span>
+            <span class="theme-switch-opt" data-part="dark">&#x263E; Dark</span>
+          </button>
+        </div>
+
+        <div class="title-block">
+          <h1 class="puzzle-title">REVIEWS</h1>
+          <a
+            class="official-pdf-link"
+            href="https://puzzledpint.org/wp-content/uploads/2025/12/Orchestra_Bonus.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official Puzzle PDF &#x2197;
+          </a>
+        </div>
+
+        <p class="flavor-text">
+          Checking the reviews online after the performance, you see that there were many mixed
+          opinions. Some people thought it was good, some thought it was bad, and they always seem
+          to <strong>collide</strong>. There are plenty of people sharing their opinions online
+          trying to <strong>drown each other out</strong>. What do you call all these angry
+          responses?
+        </p>
+      </header>
+
+      <section class="card board-card" aria-label="Interactive 16 by 16 word-search grid">
+        <div class="toolbar">
+          <div class="tool-selector" role="radiogroup" aria-label="Active grid tool">
+            <button
+              id="tool-positive-btn"
+              type="button"
+              class="tool-btn is-active"
+              data-tool="positive"
+              role="radio"
+              aria-checked="true"
+            >
+              <span class="tool-swatch swatch-positive" aria-hidden="true"></span>
+              <span>Positive</span>
+            </button>
+            <button
+              id="tool-negative-btn"
+              type="button"
+              class="tool-btn"
+              data-tool="negative"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="tool-swatch swatch-negative" aria-hidden="true"></span>
+              <span>Negative</span>
+            </button>
+            <button
+              id="tool-collision-btn"
+              type="button"
+              class="tool-btn"
+              data-tool="collision"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="tool-swatch swatch-collision" aria-hidden="true"></span>
+              <span>Drowned-Out Letter</span>
+            </button>
+            <button
+              id="tool-pan-btn"
+              type="button"
+              class="tool-btn"
+              data-tool="pan"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="tool-swatch swatch-pan" aria-hidden="true"></span>
+              <span>Pan / Scroll</span>
+            </button>
+          </div>
+
+          <div class="toolbar-group toolbar-actions">
+            <button id="undo-btn" type="button" class="btn btn-secondary btn-compact" disabled>
+              &#x21B6; Undo
+            </button>
+            <button id="redo-btn" type="button" class="btn btn-secondary btn-compact" disabled>
+              &#x21B7; Redo
+            </button>
+            <button id="reset-btn" type="button" class="btn btn-secondary btn-compact">
+              Reset
+            </button>
+            <button id="reveal-answer-btn" type="button" class="btn btn-accent btn-compact">
+              Reveal Answer
+            </button>
+          </div>
+        </div>
+
+        <div class="options-bar">
+          <div class="options-group">
+            <label class="option-toggle" for="show-coords-toggle">
+              <input id="show-coords-toggle" type="checkbox" />
+              <span>Coordinates</span>
+            </label>
+            <div id="zoom-selector" class="zoom-selector" role="group" aria-label="Board zoom level">
+              <span class="zoom-label">Zoom</span>
+              <button type="button" class="zoom-btn is-active" data-zoom="1" aria-pressed="true">1&times;</button>
+              <button type="button" class="zoom-btn" data-zoom="1.5" aria-pressed="false">1.5&times;</button>
+              <button type="button" class="zoom-btn" data-zoom="2" aria-pressed="false">2&times;</button>
+            </div>
+          </div>
+          <div class="status-chips">
+            <span id="highlights-chip" class="progress-chip" aria-live="polite">0 highlights</span>
+            <span id="crossings-chip" class="progress-chip" aria-live="polite">0 crossings</span>
+            <span id="notes-chip" class="progress-chip" aria-live="polite">0 drowned-out notes</span>
+          </div>
+        </div>
+
+        <p class="board-hint">
+          Drag or click start &amp; end to highlight a straight line (horizontal, vertical, or diagonal). Switch to <strong>Drowned-Out Letter</strong> to mark a blue letter badge over any collision cell without covering the printed letter.
+          <span class="board-hint-keys">Keyboard: Arrow keys move, Space/Enter starts or commits a line (or edits a badge in Drowned-Out mode), Backspace/Delete removes note or highlight, Escape cancels, Cmd/Ctrl+Z undoes.</span>
+        </p>
+
+        <div id="note-editor-bar" class="note-editor-bar" hidden>
+          <label id="note-editor-label" class="note-editor-label" for="note-editor-input">
+            Drowned-out letter:
+          </label>
+          <input
+            id="note-editor-input"
+            class="note-editor-input"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="1"
+            aria-label="Drowned-out letter for selected cell"
+          />
+          <button id="note-editor-clear-btn" type="button" class="btn btn-secondary btn-mini">
+            Clear Note
+          </button>
+          <button id="note-editor-close-btn" type="button" class="btn btn-secondary btn-mini">
+            Done
+          </button>
+        </div>
+
+        <div id="landscape-tip" class="landscape-tip" role="note">
+          <span class="landscape-tip-text">&#x21BB; Tip: Rotate to landscape or use 1.5&times; / 2&times; zoom for larger cells.</span>
+          <button
+            id="landscape-tip-dismiss"
+            type="button"
+            class="landscape-tip-dismiss"
+            aria-label="Dismiss landscape tip"
+          >&times;</button>
+        </div>
+
+        <div id="board-scroll" class="board-scroll" tabindex="-1">
+          <div id="grid-stage" class="grid-stage" data-zoom="1">
+            <div id="col-headers" class="coord-headers coord-cols" aria-hidden="true"></div>
+            <div id="row-headers" class="coord-headers coord-rows" aria-hidden="true"></div>
+            <div id="grid-canvas" class="grid-canvas">
+              <svg id="highlight-svg" class="highlight-svg" aria-hidden="true"></svg>
+              <div
+                id="word-grid"
+                class="word-grid"
+                role="grid"
+                aria-label="16 by 16 Reviews word search grid"
+              >
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <div id="highlights-panel" class="highlights-panel">
+          <div class="highlights-header">
+            <span class="highlights-title">Highlighted Words</span>
+            <button
+              id="clear-highlights-btn"
+              type="button"
+              class="btn btn-secondary btn-mini"
+              disabled
+            >
+              Clear Highlights
+            </button>
+          </div>
+          <div id="highlights-list" class="highlights-list" aria-live="polite">
+            <span class="empty-hint">No highlights yet. Drag or click two cells to mark a word.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card pairs-card" aria-labelledby="pairs-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="pairs-heading" class="section-title">Review Pairs</h2>
+            <p class="section-sub">
+              Each given review pairs with an opposite review starting with the same letter. Enter missing letters and each pair&rsquo;s drowned-out letter (synced 1&ndash;8 with the final answer strip below).
+            </p>
+          </div>
+          <span id="pairs-progress-chip" class="progress-chip" aria-live="polite">0 / 8 complete</span>
+        </div>
+
+        <div id="review-pairs-container" class="review-pairs-columns">
+          <div id="pairs-col-left" class="pairs-column"></div>
+          <div id="pairs-col-right" class="pairs-column"></div>
+        </div>
+      </section>
+
+      <section class="card final-answer-card" aria-labelledby="final-answer-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="final-answer-heading" class="section-title">Final Answer</h2>
+            <p class="section-sub">
+              <em>What do you call all these angry responses?</em> (Pairs 1&ndash;4 left column, then 5&ndash;8 right column.)
+            </p>
+          </div>
+        </div>
+
+        <div class="final-answer-row">
+          <div id="final-answer-slots" class="final-answer-slots" role="group" aria-label="8-letter final answer">
+            <!-- Populated by app.js -->
+          </div>
+          <div class="final-answer-actions">
+            <button id="check-answer-btn" type="button" class="btn btn-primary btn-compact">
+              Check Answer
+            </button>
+            <button id="clear-answer-btn" type="button" class="btn btn-secondary btn-compact">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div id="answer-feedback" class="answer-feedback" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section
+        id="revealed-answer-section"
+        class="card revealed-card"
+        aria-labelledby="revealed-heading"
+        hidden
+      ></section>
+
+      <section class="card notes-card" aria-label="Answer scratchpad">
+        <details id="scratchpad-details" class="scratchpad-details">
+          <summary class="scratchpad-summary">
+            <span class="section-title">Scratchpad Notes</span>
+            <span class="section-sub-inline">Saved automatically in this browser</span>
+          </summary>
+          <textarea
+            id="scratchpad-textarea"
+            class="scratchpad-textarea"
+            rows="4"
+            placeholder="Jot down candidate opposite reviews, collision patterns, or ideas…"
+            aria-label="Personal scratchpad notes"
+          ></textarea>
+        </details>
+      </section>
+
+      <footer class="app-footer">
+        <p class="copyright-text">&copy;2026 CC BY-NC-SA Intl. 4.0 Douglas Aitchison (Norwich, UK)</p>
+        <div class="footer-links">
+          <a href="../" class="footer-link">&larr; All Puzzled Pint Apps</a>
+          <a
+            href="https://puzzledpint.org/wp-content/uploads/2025/12/Orchestra_Bonus.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-link"
+          >
+            Official Puzzle PDF &#x2197;
+          </a>
+        </div>
+      </footer>
+    </main>
+
+    <div
+      id="answer-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="answer-modal-title"
+      aria-describedby="answer-modal-desc"
+      hidden
+    >
+      <div class="modal-card">
+        <h2 id="answer-modal-title" class="modal-title">Reveal the Answer?</h2>
+        <p id="answer-modal-desc" class="modal-body">
+          This will highlight all 16 review words on the grid, mark all 8 collision cells with their drowned-out letter badges, fill in all 8 missing review words, and populate the final answer. You can click <strong>Undo</strong> or <strong>Hide Answer</strong> afterward to restore your previous work.
+        </p>
+        <div class="modal-actions">
+          <button id="answer-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+          <button id="answer-confirm-btn" type="button" class="btn btn-accent">
+            Confirm &amp; Reveal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

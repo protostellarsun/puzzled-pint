@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <title>Puzzled Pint Montreal Iterative Event Map: 2023 - Now</title>
   <meta name="description" content="Interactive map of all monthly Puzzled Pint Montreal venues (2023–Now) with pie-wedge split pins for repeated venues, multi-year filters, and timeline playback." />
@@ -108,7 +108,16 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
-      width: 100vw;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    button,
+    .year-pill,
+    .back-link,
+    .mobile-nav-btn,
+    .mobile-fab-btn {
+      touch-action: manipulation;
     }
 
     /* Header */
@@ -136,6 +145,35 @@
       align-items: center;
       gap: 12px;
       min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      border-color: var(--accent-indigo);
+      background: var(--bg-card-hover);
+      outline: none;
+    }
+
+    .title-short {
+      display: none;
     }
 
     .brand-icon {
@@ -999,32 +1037,484 @@
       text-decoration: underline;
     }
 
+    /* Mobile-only overlays and bottom navigation (hidden above 860px) */
+    .mobile-search-chip,
+    .mobile-map-fab-row,
+    .mobile-timeline-drawer,
+    .mobile-bottom-nav,
+    .mobile-list-meta {
+      display: none;
+    }
+
     /* Responsive adjustments */
     @media (max-width: 860px) {
+      .app-header {
+        padding: 8px 12px;
+        gap: 7px;
+      }
+
+      .header-top {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .brand-group {
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .back-link {
+        min-width: 34px;
+        min-height: 34px;
+        padding: 0 8px;
+        font-size: 0.95rem;
+      }
+
+      .back-link-text {
+        display: none;
+      }
+
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+
+      .brand-icon svg {
+        width: 30px;
+        height: 30px;
+      }
+
+      .title-row {
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+
+      .title-full {
+        display: none;
+      }
+
+      .title-short {
+        display: inline;
+      }
+
+      .title-row h1 {
+        font-size: 0.96rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .count-badge {
+        display: none;
+      }
+
+      .subtitle {
+        display: none;
+      }
+
+      .theme-switch-opt {
+        padding: 4px 8px;
+        font-size: 0.74rem;
+      }
+
+      .filter-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding-bottom: 1px;
+      }
+
+      .filter-row::-webkit-scrollbar {
+        display: none;
+      }
+
+      .year-pill {
+        flex-shrink: 0;
+        min-height: 34px;
+        padding: 5px 11px;
+        white-space: nowrap;
+      }
+
+      .legend-hint {
+        display: none;
+      }
+
       .main-layout {
         flex-direction: column;
+        flex: 1;
+        min-height: 0;
       }
-      .map-stage {
-        height: 52vh;
+
+      .app-shell[data-mobile-view="map"] .map-stage {
+        display: block;
+        flex: 1;
+        height: 100%;
+        width: 100%;
       }
-      .sidebar {
+
+      .app-shell[data-mobile-view="map"] .sidebar {
+        display: none;
+      }
+
+      .app-shell[data-mobile-view="list"] .map-stage {
+        display: none;
+      }
+
+      .app-shell[data-mobile-view="list"] .sidebar {
+        display: flex;
+        flex: 1;
         width: 100%;
         max-width: 100%;
-        height: 48vh;
+        height: 100%;
         border-left: none;
-        border-top: 1px solid var(--border-subtle);
       }
-      .legend-hint {
-        margin-left: 0;
+
+      .sidebar-controls {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .sidebar-controls .timeline-box {
+        display: none;
+      }
+
+      .search-input {
+        font-size: 16px;
+        min-height: 44px;
+        padding: 10px 42px 10px 12px;
+      }
+
+      .clear-search {
+        right: 4px;
+        width: 36px;
+        height: 36px;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+      }
+
+      .clear-search.visible {
+        display: inline-flex;
+      }
+
+      .mobile-list-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 7px 10px;
+      }
+
+      .mobile-list-meta-legend {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .mobile-list-meta a {
+        color: var(--text-card-title);
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .mobile-list-meta a:hover {
+        text-decoration: underline;
+      }
+
+      .event-list {
+        -webkit-overflow-scrolling: touch;
+        padding: 10px 12px;
+      }
+
+      .event-card {
+        padding: 12px 13px;
+      }
+
+      .sidebar-footer {
+        padding: 10px 12px;
+      }
+
+      .fit-btn {
+        min-height: 32px;
+        padding: 4px 8px;
+      }
+
+      /* Mobile search active chip */
+      .mobile-search-chip {
+        display: none;
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 825;
+        max-width: calc(100% - 108px);
+        align-items: center;
+        gap: 6px;
+        padding: 5px 6px 5px 12px;
+        border-radius: 999px;
+        background: var(--bg-header);
+        color: var(--text-primary);
+        border: 1.5px solid var(--accent-indigo);
+        box-shadow: 0 6px 18px rgba(5, 8, 22, 0.35);
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .mobile-search-chip.visible {
+        display: inline-flex;
+      }
+
+      .mobile-search-chip-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .mobile-search-chip-clear {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(99, 102, 241, 0.22);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      /* Keep Leaflet attribution on one compact line above bottom nav */
+      .leaflet-control-attribution {
+        font-size: 9.5px !important;
+        line-height: 1.25 !important;
+        max-width: 100vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 1px 6px !important;
+      }
+
+      .leaflet-top.leaflet-left .leaflet-control-zoom {
+        margin-top: 8px;
+        margin-left: 8px;
+      }
+
+      /* Floating action pills above Leaflet attribution */
+      .mobile-map-fab-row {
+        display: flex;
+        position: absolute;
+        bottom: 24px;
+        left: 10px;
+        right: 10px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        pointer-events: none;
+        z-index: 820;
+      }
+
+      .mobile-map-fab-row.is-hidden {
+        display: none;
+      }
+
+      .mobile-fab-btn {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 38px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1.5px solid var(--border-subtle);
+        background: var(--bg-header);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        box-shadow: 0 6px 18px rgba(5, 8, 22, 0.35);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .mobile-fab-btn.is-active {
+        border-color: var(--accent-indigo);
+        background: var(--bg-card-active);
+      }
+
+      /* Collapsible mobile timeline drawer */
+      .mobile-timeline-drawer {
+        display: none;
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        z-index: 840;
+        background: var(--bg-header);
+        border: 1.5px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 12px 14px;
+        box-shadow: 0 12px 30px rgba(5, 8, 22, 0.45);
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .mobile-timeline-drawer.is-open {
+        display: flex;
+      }
+
+      .mobile-drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .mobile-drawer-head-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .mobile-drawer-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .mobile-timeline-drawer .timeline-slider {
+        height: 28px;
+        margin: 0;
+      }
+
+      .mobile-timeline-drawer .timeline-slider::-webkit-slider-thumb {
+        width: 22px;
+        height: 22px;
+      }
+
+      .mobile-timeline-drawer .timeline-slider::-moz-range-thumb {
+        width: 22px;
+        height: 22px;
+      }
+
+      .mobile-timeline-drawer .play-btn {
+        min-height: 38px;
+        padding: 8px 16px;
+        font-size: 0.82rem;
+      }
+
+      .mobile-timeline-drawer .link-btn {
+        min-height: 38px;
+        padding: 8px 10px;
+        font-size: 0.82rem;
+      }
+
+      /* Mobile bottom view switcher */
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: var(--bg-header);
+        border-top: 1px solid var(--border-subtle);
+        padding: 6px 10px max(6px, env(safe-area-inset-bottom));
+        gap: 8px;
+        flex-shrink: 0;
+        z-index: 950;
+      }
+
+      .mobile-nav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: inherit;
+        font-size: 0.86rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .mobile-nav-btn.active {
+        background: var(--bg-card-active);
+        color: var(--text-primary);
+        border-color: var(--accent-indigo);
+      }
+
+      .mobile-nav-count {
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: rgba(99, 102, 241, 0.22);
+        color: #c7d2fe;
+      }
+
+      html[data-theme="light"] .mobile-nav-count {
+        background: #e0e7ff;
+        color: #3730a3;
+      }
+
+      /* Touch-friendly Leaflet popups */
+      .leaflet-popup-content {
+        width: min(320px, calc(100vw - 44px)) !important;
+        max-width: calc(100vw - 44px) !important;
+      }
+
+      .popup-visits {
+        max-height: min(230px, 34dvh);
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .leaflet-popup-close-button {
+        width: 34px !important;
+        height: 34px !important;
+        line-height: 34px !important;
+        font-size: 22px !important;
+        top: 5px !important;
+        right: 5px !important;
+      }
+
+      .popup-head-top {
+        padding-right: 30px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="appShell" data-mobile-view="map">
     <header class="app-header">
       <div class="header-top">
         <div class="brand-group">
+          <a class="back-link" href="../" aria-label="Back to Puzzled Pint Apps">&larr;<span class="back-link-text"> Apps</span></a>
           <div class="brand-icon" aria-hidden="true">
             <svg viewBox="0 0 40 40" width="40" height="40">
               <defs>
@@ -1045,8 +1535,11 @@
           </div>
           <div class="brand-text">
             <div class="title-row">
-              <h1>Puzzled Pint Montreal Iterative Event Map: 2023 - Now</h1>
-              <span class="count-badge" id="totalEventsBadge">48 Monthly Events</span>
+              <h1>
+                <span class="title-full">Puzzled Pint Montreal Iterative Event Map: 2023 - Now</span>
+                <span class="title-short">Montreal Map</span>
+              </h1>
+              <span class="count-badge" id="totalEventsBadge">48<span class="count-badge-word"> Monthly Events</span></span>
             </div>
             <p class="subtitle">
               Montreal locations from <strong>January 2023 to December 2026</strong> &bull;
@@ -1112,6 +1605,72 @@
     <div class="main-layout">
       <div class="map-stage">
         <div id="map" aria-label="Interactive Montreal Puzzled Pint venue map"></div>
+
+        <div class="mobile-search-chip" id="mobileSearchChip" role="status" aria-live="polite">
+          <span class="mobile-search-chip-text" id="mobileSearchChipText"></span>
+          <button
+            type="button"
+            class="mobile-search-chip-clear"
+            id="mobileClearSearchChip"
+            aria-label="Clear search filter"
+          >&times;</button>
+        </div>
+
+        <div class="mobile-map-fab-row" id="mobileMapFabRow">
+          <button
+            type="button"
+            id="mobileTimelineToggle"
+            class="mobile-fab-btn"
+            aria-expanded="false"
+            aria-controls="mobileTimelineDrawer"
+          >&#9201; Timeline</button>
+          <button
+            type="button"
+            id="mobileFitBtn"
+            class="mobile-fab-btn"
+            aria-label="Fit all visible markers"
+          >&#8982; Fit All</button>
+        </div>
+
+        <div
+          class="mobile-timeline-drawer"
+          id="mobileTimelineDrawer"
+          role="region"
+          aria-label="Timeline playback controls"
+        >
+          <div class="mobile-drawer-head">
+            <span class="timeline-title">&#9201; Timeline Step</span>
+            <div class="mobile-drawer-head-right">
+              <span class="step-badge" id="mobileStepBadge">All Events</span>
+              <button
+                type="button"
+                id="mobileTimelineClose"
+                class="mobile-drawer-close"
+                aria-label="Close timeline controls"
+              >&times;</button>
+            </div>
+          </div>
+          <input
+            type="range"
+            id="mobileTimelineSlider"
+            class="timeline-slider"
+            min="1"
+            max="48"
+            value="48"
+            aria-label="Mobile timeline step slider"
+          />
+          <div class="timeline-range-labels">
+            <span id="mobileTimelineMinLabel">Jan 2023</span>
+            <span id="mobileTimelineMaxLabel">Dec 2026</span>
+          </div>
+          <div class="timeline-actions">
+            <button type="button" id="mobilePlayHistoryBtn" class="play-btn">
+              <span id="mobilePlayIcon">&#9654;</span>
+              <span id="mobilePlayLabel">Play History</span>
+            </button>
+            <button type="button" id="mobileResetViewBtn" class="link-btn">Reset View</button>
+          </div>
+        </div>
       </div>
 
       <aside class="sidebar">
@@ -1125,6 +1684,21 @@
               aria-label="Search venue, street, or theme"
             />
             <button type="button" id="clearSearchBtn" class="clear-search" title="Clear search">&times;</button>
+          </div>
+
+          <div class="mobile-list-meta">
+            <span class="mobile-list-meta-legend">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 12 L2.5 6.5 A11 11 0 0 1 12 1 Z" fill="#10b981" />
+                <path d="M12 12 L12 1 A11 11 0 0 1 21.5 17.5 Z" fill="#2563eb" />
+                <path d="M12 12 L21.5 17.5 A11 11 0 0 1 2.5 6.5 Z" fill="#9333ea" />
+                <circle cx="12" cy="12" r="11" fill="none" stroke="#ffffff" stroke-width="1.8" />
+              </svg>
+              Jan 2023&ndash;Dec 2026 &bull; Split pin = repeat venue
+            </span>
+            <a href="https://puzzledpint.org/puzzle-archive/" target="_blank" rel="noopener noreferrer">
+              Archive &#x2197;
+            </a>
           </div>
 
           <div class="timeline-box">
@@ -1163,6 +1737,29 @@
         </div>
       </aside>
     </div>
+
+    <nav class="mobile-bottom-nav" aria-label="Switch between map and events list">
+      <button type="button" id="mobileNavMap" class="mobile-nav-btn active" aria-pressed="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z" />
+          <path d="M9 3v15" />
+          <path d="M15 6v15" />
+        </svg>
+        <span>Map</span>
+      </button>
+      <button type="button" id="mobileNavList" class="mobile-nav-btn" aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <circle cx="4" cy="6" r="1" fill="currentColor" />
+          <circle cx="4" cy="12" r="1" fill="currentColor" />
+          <circle cx="4" cy="18" r="1" fill="currentColor" />
+        </svg>
+        <span>Events</span>
+        <span class="mobile-nav-count" id="mobileListCount">48</span>
+      </button>
+    </nav>
   </div>
 
   <script id="puzzled-pint-data" type="application/json">{"generatedAt":"2026-12-16","sourceUrl":"https://puzzledpint.org/puzzle-archive/","venues":[{"venueId":"5579-christophe-colomb-aux-quartiers-belle-gueule","venueName":"Aux Quartiers Belle Gueule","streetAddress":"5579 Ave Christophe-Colomb","postalCode":"H2J 3H3","barUrl":"https://brasseursrj.com/quartiers-belle-gueule/","isVirtual":false,"lat":45.533141,"lng":-73.59099,"visitCount":3},{"venueId":"1420-peel-mclean-s-public-house","venueName":"McLean's Public House","streetAddress":"1420 Peel St","postalCode":"H3A 1S8","barUrl":"https://mcleanspub.com/public-house/","isVirtual":false,"lat":45.500188,"lng":-73.573633,"visitCount":2},{"venueId":"1649-denis-pub-l-ile-noire","venueName":"Pub L'Île Noire","streetAddress":"1649 Rue Saint-Denis","postalCode":"H2X 3K4","barUrl":"https://ilenoire.com/","isVirtual":false,"lat":45.515239,"lng":-73.563324,"visitCount":2},{"venueId":"2496-notre-dame-burgundy-lion","venueName":"Burgundy Lion","streetAddress":"2496 Rue Notre-Dame O","postalCode":"H3J 1N5","barUrl":"https://www.burgundylion.com/","isVirtual":false,"lat":45.482773,"lng":-73.575198,"visitCount":2},{"venueId":"4026-wellington-benelux-verdun","venueName":"Benelux (Verdun)","streetAddress":"4026 Wellington St","postalCode":"H4G 1V6","barUrl":"https://brasseriebenelux.com/","isVirtual":false,"lat":45.463438,"lng":-73.566821,"visitCount":2},{"venueId":"403-ontario-abreuvoir-bar-et-terrasse","venueName":"Abreuvoir Bar et Terrasse","streetAddress":"403 Ontario St E","postalCode":"H2L 1N5","barUrl":"https://www.abreuvoir.ca/","isVirtual":false,"lat":45.516247,"lng":-73.565361,"visitCount":2},{"venueId":"5101-laurent-siboire-saint-laurent","venueName":"Siboire Saint-Laurent","streetAddress":"5101 Boul. Saint-Laurent","postalCode":"H2T 1E4","barUrl":"https://siboire.ca/fr/succursales/st-laurent/","isVirtual":false,"lat":45.523194,"lng":-73.592804,"visitCount":2},{"venueId":"636-cathcart-the-old-dublin-pub","venueName":"The Old Dublin Pub","streetAddress":"636 Rue Cathcart","postalCode":"H3B 9A9","barUrl":"https://dublinpub.ca/","isVirtual":false,"lat":45.503114,"lng":-73.568514,"visitCount":2},{"venueId":"1045-mont-royal-chez-baptiste","venueName":"Chez Baptiste","streetAddress":"1045 Mont-Royal Ave E","postalCode":"H2J 1X7","barUrl":"https://www.chezbaptiste.com/","isVirtual":false,"lat":45.527908,"lng":-73.579472,"visitCount":1},{"venueId":"1189-de-la-montagne-ye-olde-orchard-mountain","venueName":"Ye Olde Orchard (Mountain)","streetAddress":"1189 rue de la Montagne","postalCode":"H3G 1Z2","barUrl":"http://yeoldeorchard.com/centre-ville-montreal/","isVirtual":false,"lat":45.497317,"lng":-73.573507,"visitCount":1},{"venueId":"1210-peel-mclean-s-pub","venueName":"McLean's Pub","streetAddress":"1210 rue Peel","postalCode":"H3B 2T6","barUrl":"https://mcleans-pub.business.site/","isVirtual":false,"lat":45.499469,"lng":-73.572203,"visitCount":1},{"venueId":"1219-crescent-brutopia","venueName":"Brutopia","streetAddress":"1219 Crescent St","postalCode":"H3G 2B1","barUrl":"https://www.brutopia.net/","isVirtual":false,"lat":45.496681,"lng":-73.574459,"visitCount":1},{"venueId":"1239-lajoie-la-gaviota","venueName":"La Gaviota","streetAddress":"1239 Av. Lajoie","postalCode":"H2V 1P2","barUrl":"https://www.facebook.com/profile.php?id=100084900219959","isVirtual":false,"lat":45.520964,"lng":-73.610822,"visitCount":1},{"venueId":"124-paul-pub-st-paul","venueName":"Pub St-Paul","streetAddress":"124 St Paul St E","postalCode":"H2Y 1G6","barUrl":"https://pubstpaul.com/","isVirtual":false,"lat":45.50693,"lng":-73.552638,"visitCount":1},{"venueId":"1603-ontario-la-grenade","venueName":"La Grenade","streetAddress":"1603 Ontario St E","postalCode":"H2L 1S5","barUrl":"https://www.grenadebar.ca/","isVirtual":false,"lat":45.525043,"lng":-73.560264,"visitCount":1},{"venueId":"1658-denis-3-brasseurs-saint-denis","venueName":"3 Brasseurs (Saint-Denis)","streetAddress":"1658 Saint Denis St","postalCode":"H2X 3K6","barUrl":"https://www.3brasseurs.ca/fr/trouver-un-3-brasseurs/saint-denis","isVirtual":false,"lat":45.514964,"lng":-73.563504,"visitCount":1},{"venueId":"1749-denis-le-saint-bock","venueName":"Le Saint-Bock","streetAddress":"1749 R. Saint-Denis","postalCode":"H2X 3K4","barUrl":"https://www.saintbock.com/","isVirtual":false,"lat":45.515782,"lng":-73.564628,"visitCount":1},{"venueId":"184-jean-talon-le-pourvoyeur","venueName":"Le Pourvoyeur","streetAddress":"184 Jean-Talon E.","postalCode":"H2R 1S7","barUrl":"https://lepourvoyeur.com/","isVirtual":false,"lat":45.535992,"lng":-73.616356,"visitCount":1},{"venueId":"20-duluth-bar-suzanne","venueName":"Bar Suzanne","streetAddress":"20 Duluth Ave E","postalCode":"H2W 1G6","barUrl":"http://www.barsuzanne.ca/","isVirtual":false,"lat":45.517217,"lng":-73.579032,"visitCount":1},{"venueId":"21-laurier-dieu-du-ciel","venueName":"Dieu du Ciel","streetAddress":"21 Av. Laurier O","postalCode":"H2T 2N2","barUrl":"https://dieuduciel.com/brouepub-montreal/","isVirtual":false,"lat":45.522788,"lng":-73.593353,"visitCount":1},{"venueId":"265-des-seigneurs-lord-william-pub","venueName":"Lord William Pub","streetAddress":"265 Rue des Seigneurs","postalCode":"H3J 0B3","barUrl":"https://lordwilliampub.com/","isVirtual":false,"lat":45.486914,"lng":-73.567027,"visitCount":1},{"venueId":"273-bernard-helm","venueName":"HELM","streetAddress":"273 Rue Bernard O","postalCode":"H2V 1T5","barUrl":"https://www.helmmicrobrasserie.ca/#menu","isVirtual":false,"lat":45.524018,"lng":-73.605372,"visitCount":1},{"venueId":"32-beaubien-notre-dame-des-quilles","venueName":"Notre Dame des Quilles","streetAddress":"32 Rue Beaubien E","postalCode":"H2S 1P8","barUrl":"https://www.facebook.com/notredamedesquilles","isVirtual":false,"lat":45.530607,"lng":-73.607965,"visitCount":1},{"venueId":"32-mcgill-brasserie-soeurs-grises","venueName":"Brasserie Soeurs Grises","streetAddress":"32 McGill St","postalCode":"H3C 6N2","barUrl":"https://www.bblsg.com/fr-ca","isVirtual":false,"lat":45.49889,"lng":-73.553793,"visitCount":1},{"venueId":"3734-notre-dame-siboire-notre-dame","venueName":"Siboire Notre-Dame","streetAddress":"3734 R. Notre Dame O","postalCode":"H4C 1P7","barUrl":"https://siboire.ca/fr/succursales/notre-dame/","isVirtual":false,"lat":45.478961,"lng":-73.581773,"visitCount":1},{"venueId":"400-de-la-commune-marche-des-eclusiers","venueName":"Marché des Éclusiers","streetAddress":"400 de la Commune O.","postalCode":"H3C 0N8","barUrl":"https://www.marchedeseclusiers.com/","isVirtual":false,"lat":45.498503,"lng":-73.552206,"visitCount":1},{"venueId":"4006-catherine-imadake-izakaya","venueName":"Imadake Izakaya","streetAddress":"4006 Saint-Catherine St","postalCode":"H3Z 1P2","barUrl":"https://imadake.ca/","isVirtual":false,"lat":45.488803,"lng":-73.584883,"visitCount":1},{"venueId":"4171-denis-l-barouf","venueName":"L'Barouf","streetAddress":"4171 rue St Denis","postalCode":"H2W2M3","barUrl":"https://www.facebook.com/p/LBarouf-100068809104455/","isVirtual":false,"lat":45.521784,"lng":-73.577803,"visitCount":1},{"venueId":"52-viateur-pub-bishop-bagg","venueName":"Pub Bishop & Bagg","streetAddress":"52 Rue Saint- Viateur O","postalCode":"H2T 2K8","barUrl":"https://www.bishopandbagg.com/","isVirtual":false,"lat":45.525091,"lng":-73.599384,"visitCount":1},{"venueId":"5550-laurent-bar-waverly","venueName":"Bar Waverly","streetAddress":"5550 St Laurent Blvd","postalCode":"H2T 1S8","barUrl":"https://www.barwaverly.com","isVirtual":false,"lat":45.525752,"lng":-73.599178,"visitCount":1},{"venueId":"5885-papineau-grozepa","venueName":"Grozépa","streetAddress":"5885 Av. Papineau","postalCode":"H2G 2W5","barUrl":"https://www.grozepa.ca/","isVirtual":false,"lat":45.540601,"lng":-73.590793,"visitCount":1},{"venueId":"6289-hubert-nestor","venueName":"Nestor","streetAddress":"6289 rue St-Hubert","postalCode":"H2S 2L9","barUrl":"https://www.nestorbar.com/","isVirtual":false,"lat":45.535325,"lng":-73.60107,"visitCount":1},{"venueId":"6653-hubert-double-menton-et-saucisson","venueName":"Double Menton et Saucisson","streetAddress":"6653, rue Saint-Hubert","postalCode":"H2S 2M5","barUrl":"https://doublementonetsaucisson.ca/","isVirtual":false,"lat":45.537457,"lng":-73.605645,"visitCount":1},{"venueId":"6839-hubert-la-cale","venueName":"La Cale","streetAddress":"6839 Rue St-Hubert","postalCode":"H2S 2M7","barUrl":"https://www.la-cale.com/","isVirtual":false,"lat":45.53868,"lng":-73.608438,"visitCount":1},{"venueId":"698-notre-dame-pub-victoria","venueName":"Pub Victoria","streetAddress":"698 Notre-Dame St W","postalCode":"H3C 0S5","barUrl":"http://www.pubvictoria.ca/","isVirtual":false,"lat":45.500042,"lng":-73.560065,"visitCount":1},{"venueId":"74-mont-royal-taverne-les-torches","venueName":"Taverne Les Torchés","streetAddress":"74 Mont-Royal Ave E","postalCode":"H2T 1N7","barUrl":"https://lestorchesbar.ca/","isVirtual":false,"lat":45.520848,"lng":-73.585586,"visitCount":1},{"venueId":"775-mont-royal-taverne-saint-sacrement","venueName":"Taverne Saint-Sacrement","streetAddress":"775 Mont-Royal Ave E","postalCode":"H2J 1W8","barUrl":"http://www.saint-sacrement.com/","isVirtual":false,"lat":45.52585,"lng":-73.581406,"visitCount":1},{"venueId":"8100-denis-etoh-brasserie","venueName":"EtOH Brasserie","streetAddress":"8100 Saint Denis St","postalCode":"H2P 2G6","barUrl":"https://etohbrasserie.com","isVirtual":false,"lat":45.542506,"lng":-73.629467,"visitCount":1},{"venueId":"virtual-gather-town","venueName":"Virtual Event (Gather.town)","streetAddress":"Online — Montreal Chapter","postalCode":"","barUrl":"https://gather.town/app/fUs7l54GfuGLgOSJ/puzzledpint","isVirtual":true,"lat":45.5017,"lng":-73.5673,"visitCount":1}],"events":[{"year":2023,"month":1,"theme":"Five Nights at Freddy’s","eventUrl":"https://puzzledpint.org/events/january-2023/","bar":"","startTime":"","stopTime":"","notesHtml":"<p>We will be hosting a virtual PP event this month&nbsp;so you can play from home!<\/p><p>RSVP here if you can: <a href=\"http://www.facebook.com/events/717585456387761\">www.facebook.com/events/717585456387761<\/a><\/p><p>On Tuesday night please go to&nbsp;<a href=\"https://puzzledpint.live/\">https://puzzledpint.live/<\/a>&nbsp;to register&nbsp;or join your team. This site lets you download the puzzles and worksheets, ask for help, and check your answers.<\/p><p>VENUE: GC will be hanging out in a Gather space online. We have a &quot;speakeasy&quot; style bar with private tables and a stage. Come check it out!<\/p><p>GATHER LINK: ▶&nbsp;<a href=\"https://gather.town/app/fUs7l54GfuGLgOSJ/puzzledpint\">https://gather.town/app/fUs7l54GfuGLgOSJ/puzzledpint<\/a>&nbsp;◀<\/p><p>Stay safe!<\/p>","venueId":"virtual-gather-town"},{"year":2023,"month":2,"theme":"Robots","eventUrl":"https://puzzledpint.org/events/february-2023/","bar":"Pub Bishop & Bagg","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Looking forward to seeing everyone!<\/p><p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/530065369230936\">https://www.facebook.com/events/530065369230936<\/a><\/p>","venueId":"52-viateur-pub-bishop-bagg"},{"year":2023,"month":3,"theme":"Not Another D&D Podcast","eventUrl":"https://puzzledpint.org/events/march-2023-not-another-dd-podcast/","bar":"Bar Suzanne","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/235843792311185\">https://www.facebook.com/events/235843792311185<\/a><\/p>","venueId":"20-duluth-bar-suzanne"},{"year":2023,"month":4,"theme":"Codes","eventUrl":"https://puzzledpint.org/events/april-2023/","bar":"The Old Dublin Pub","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/1414546562701854\">https://www.facebook.com/events/1414546562701854<\/a><\/p>","venueId":"636-cathcart-the-old-dublin-pub"},{"year":2023,"month":5,"theme":"Taco Tuesday","eventUrl":"https://puzzledpint.org/events/may-2023/","bar":"La Gaviota","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/6668230089871790\">https://www.facebook.com/events/6668230089871790<\/a><\/p>","venueId":"1239-lajoie-la-gaviota"},{"year":2023,"month":6,"theme":"Liquid Measures","eventUrl":"https://puzzledpint.org/events/june-2023/","bar":"HELM","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p><strong>Please RSVP here<\/strong> if you can: <a href=\"http://www.facebook.com/events/1690785981372830\">https://www.facebook.com/events/1690785981372830<\/a><\/p>","venueId":"273-bernard-helm"},{"year":2023,"month":7,"theme":"Christmas in July","eventUrl":"https://puzzledpint.org/events/july-2023/","bar":"Siboire Saint-Laurent","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://facebook.com/events/s/puzzled-pint-montreal-christma/949473729598463/\">https://facebook.com/events/s/puzzled-pint-montreal-christma/949473729598463/<\/a><\/p>","venueId":"5101-laurent-siboire-saint-laurent"},{"year":2023,"month":8,"theme":"Questionable Letters","eventUrl":"https://puzzledpint.org/events/august-2023/","bar":"Notre Dame des Quilles","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1331305801136860\"><strong>https://www.facebook.com/events/1331305801136860<\/strong><\/a><\/p>","venueId":"32-beaubien-notre-dame-des-quilles"},{"year":2023,"month":9,"theme":"Quantum Physics","eventUrl":"https://puzzledpint.org/events/september-2023/","bar":"Ye Olde Orchard (Mountain)","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/328403479645493\"><strong>https://www.facebook.com/events/328403479645493<\/strong><\/a><\/p>","venueId":"1189-de-la-montagne-ye-olde-orchard-mountain"},{"year":2023,"month":10,"theme":"Nobel Prizes","eventUrl":"https://puzzledpint.org/events/october-2023/","bar":"Lord William Pub","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/6792869637465771\">https://www.facebook.com/events/6792869637465771<\/a><\/p>","venueId":"265-des-seigneurs-lord-william-pub"},{"year":2023,"month":11,"theme":"Harvest Festival","eventUrl":"https://puzzledpint.org/events/november-2023/","bar":"McLean's Pub","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: [FB LINK]<\/p>","venueId":"1210-peel-mclean-s-pub"},{"year":2023,"month":12,"theme":"Over the Garden Wall","eventUrl":"https://puzzledpint.org/events/december-2023/","bar":"Le Pourvoyeur","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/1060541801743670\">https://www.facebook.com/events/1060541801743670<\/a><\/p>","venueId":"184-jean-talon-le-pourvoyeur"},{"year":2024,"month":1,"theme":"Animal Casino","eventUrl":"https://puzzledpint.org/events/january-2024/","bar":"McLean's Public House (new location!)","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please <strong>RSVP here<\/strong> if you can:&nbsp;<a href=\"https://www.facebook.com/events/1093645171667356\">https://www.facebook.com/events/1093645171667356<\/a><\/p>","venueId":"1420-peel-mclean-s-public-house"},{"year":2024,"month":2,"theme":"Afternoon Tea","eventUrl":"https://puzzledpint.org/events/february-2024/","bar":"Taverne Les Torchés","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1343671069651122\">https://www.facebook.com/events/1343671069651122<\/a><\/p>","venueId":"74-mont-royal-taverne-les-torches"},{"year":2024,"month":3,"theme":"Mathematics","eventUrl":"https://puzzledpint.org/events/march-2024/","bar":"Pub L'Île Noire","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: [FB LINK]<\/p>","venueId":"1649-denis-pub-l-ile-noire"},{"year":2024,"month":4,"theme":"The Magnus Archives","eventUrl":"https://puzzledpint.org/events/april-2024/","bar":"Benelux (Verdun)","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1126724148673930\">https://www.facebook.com/events/1126724148673930<\/a><\/p>","venueId":"4026-wellington-benelux-verdun"},{"year":2024,"month":5,"theme":"Bart Simpson","eventUrl":"https://puzzledpint.org/events/may-2024/","bar":"Bar Waverly","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/495062752855337\">https://www.facebook.com/events/495062752855337<\/a><\/p>","venueId":"5550-laurent-bar-waverly"},{"year":2024,"month":6,"theme":"Sushi","eventUrl":"https://puzzledpint.org/events/june-2024/","bar":"Imadake Izakaya","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/447717524530312\">https://www.facebook.com/events/447717524530312<\/a><\/p>","venueId":"4006-catherine-imadake-izakaya"},{"year":2024,"month":7,"theme":"Road Trip","eventUrl":"https://puzzledpint.org/events/july-2024/","bar":"Abreuvoir Bar & Terrasse","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1902287943531697\">https://www.facebook.com/events/1902287943531697<\/a><\/p>","venueId":"403-ontario-abreuvoir-bar-et-terrasse"},{"year":2024,"month":8,"theme":"The Phantom Tollbooth","eventUrl":"https://puzzledpint.org/events/august-2024/","bar":"Aux Quartiers Belle Gueule","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/857515809212937\">https://www.facebook.com/events/857515809212937<\/a><\/p>","venueId":"5579-christophe-colomb-aux-quartiers-belle-gueule"},{"year":2024,"month":9,"theme":"Choose Your Own Adventure","eventUrl":"https://puzzledpint.org/events/september-2024/","bar":"Double Menton et Saucisson","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/share/KvxEKa3BHBMx6W4Q/\"><strong>https://www.facebook.com/share/KvxEKa3BHBMx6W4Q/<\/strong><\/a><\/p>","venueId":"6653-hubert-double-menton-et-saucisson"},{"year":2024,"month":10,"theme":"Shopping Spree","eventUrl":"https://puzzledpint.org/events/october-2024/","bar":"La Grenade","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/1484614118908018\">https://www.facebook.com/events/1484614118908018<\/a><\/p>","venueId":"1603-ontario-la-grenade"},{"year":2024,"month":11,"theme":"Classic Games","eventUrl":"https://puzzledpint.org/events/november-2024/","bar":"Taverne Saint-Sacrement","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/577958821447810\">https://www.facebook.com/events/577958821447810<\/a><\/p>","venueId":"775-mont-royal-taverne-saint-sacrement"},{"year":2024,"month":12,"theme":"Shapes","eventUrl":"https://puzzledpint.org/events/december-2024/","bar":"Dieu du Ciel","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/834310702023027\">https://www.facebook.com/events/834310702023027<\/a><\/p>","venueId":"21-laurier-dieu-du-ciel"},{"year":2025,"month":1,"theme":"Nursery Rhymes","eventUrl":"https://puzzledpint.org/events/january-2025-nursery-rhymes/","bar":"The Old Dublin","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/1349530896047330\">https://www.facebook.com/events/1349530896047330<\/a><\/p>","venueId":"636-cathcart-the-old-dublin-pub"},{"year":2025,"month":2,"theme":"Birds","eventUrl":"https://puzzledpint.org/events/february-2025/","bar":"Maison Publique McLean's","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1877926632743535\">https://www.facebook.com/events/1877926632743535<\/a><\/p>","venueId":"1420-peel-mclean-s-public-house"},{"year":2025,"month":3,"theme":"The Monkey King","eventUrl":"https://puzzledpint.org/events/march-2025/","bar":"Brasserie Soeurs Grises","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/601067929497779\">https://www.facebook.com/events/601067929497779<\/a><\/p>","venueId":"32-mcgill-brasserie-soeurs-grises"},{"year":2025,"month":4,"theme":"Night Out at the Puzzleria","eventUrl":"https://puzzledpint.org/events/april-2025/","bar":"3 Brasseurs (Saint-Denis)","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1348544549525500\">https://www.facebook.com/events/1348544549525500<\/a><\/p>","venueId":"1658-denis-3-brasseurs-saint-denis"},{"year":2025,"month":5,"theme":"Artificial Intelligence","eventUrl":"https://puzzledpint.org/events/may-2025/","bar":"Burgundy Lion","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/share/1DZ7nwJ6qN/\">https://www.facebook.com/share/1DZ7nwJ6qN/<\/a><\/p>","venueId":"2496-notre-dame-burgundy-lion"},{"year":2025,"month":6,"theme":"Game Shows","eventUrl":"https://puzzledpint.org/events/june-2025/","bar":"Aux Quartiers Belle Gueule - Biergarten","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Emergency Venue Change!!<\/p><p>We are no longer at Guyligan (they did not have our booking!)<\/p><p>RSVP here if you can: <a href=\"https://www.facebook.com/share/1HNQhXnB5G/\">https://www.facebook.com/share/1HNQhXnB5G/<\/a><\/p>","venueId":"5579-christophe-colomb-aux-quartiers-belle-gueule"},{"year":2025,"month":7,"theme":"Puzzled Pint’s 15th Anniversary","eventUrl":"https://puzzledpint.org/events/july-2025/","bar":"Pub Victoria","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>This month is Puzzled Pint&#39;s 15th anniversary! We have some special puzzles for you :)<\/p><p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/577246632122059\">https://www.facebook.com/events/577246632122059<\/a><\/p>","venueId":"698-notre-dame-pub-victoria"},{"year":2025,"month":8,"theme":"Orville Peck","eventUrl":"https://puzzledpint.org/events/august-2025/","bar":"Grozépa","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/742924975300822\">https://www.facebook.com/events/742924975300822<\/a><\/p>","venueId":"5885-papineau-grozepa"},{"year":2025,"month":9,"theme":"Rome","eventUrl":"https://puzzledpint.org/events/september-2025/","bar":"L'Barouf","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/1798777934179660\">https://www.facebook.com/events/1798777934179660<\/a><\/p><p>PLEASE NOTE: this month&#39;s venue doesn&#39;t serve food but they allow outside food, so you should bring/buy your supper to eat while you puzzle 🥡<\/p>","venueId":"4171-denis-l-barouf"},{"year":2025,"month":10,"theme":"Constellations","eventUrl":"https://puzzledpint.org/events/october-2025/","bar":"EtOH Brasserie","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1870300750502583\">https://www.facebook.com/events/1870300750502583<\/a><\/p>","venueId":"8100-denis-etoh-brasserie"},{"year":2025,"month":11,"theme":"Catan","eventUrl":"https://puzzledpint.org/events/november-2025/","bar":"La Cale","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/2606972566305746\">https://www.facebook.com/events/2606972566305746<\/a><\/p>","venueId":"6839-hubert-la-cale"},{"year":2025,"month":12,"theme":"The Legend of Zelda","eventUrl":"https://puzzledpint.org/events/december-2025/","bar":"Siboire Notre-Dame","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/838106779003413\">https://www.facebook.com/events/838106779003413<\/a><\/p>","venueId":"3734-notre-dame-siboire-notre-dame"},{"year":2026,"month":1,"theme":"Grateful Dead","eventUrl":"https://puzzledpint.org/events/january-2026/","bar":"Brutopia","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/880311641525732\">https://www.facebook.com/events/880311641525732<\/a><\/p>","venueId":"1219-crescent-brutopia"},{"year":2026,"month":2,"theme":"Murder Mystery","eventUrl":"https://puzzledpint.org/events/february-2026/","bar":"Burgundy Lion","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can!&nbsp;<a href=\"https://www.facebook.com/events/875772675075798\">https://www.facebook.com/events/875772675075798/<\/a><\/p>","venueId":"2496-notre-dame-burgundy-lion"},{"year":2026,"month":3,"theme":"Escape Room","eventUrl":"https://puzzledpint.org/events/march-2026/","bar":"Benelux - Verdun","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/2152810255531298\">https://www.facebook.com/events/2152810255531298<\/a><\/p>","venueId":"4026-wellington-benelux-verdun"},{"year":2026,"month":4,"theme":"The Beetles","eventUrl":"https://puzzledpint.org/events/april-2026/","bar":"Le Saint-Bock","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/822774320266200\">https://www.facebook.com/events/822774320266200<\/a><\/p>","venueId":"1749-denis-le-saint-bock"},{"year":2026,"month":5,"theme":"Head of the Pints","eventUrl":"https://puzzledpint.org/events/may-2026/","bar":"Marché des Éclusiers","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1323067636585439\">https://www.facebook.com/events/1323067636585439<\/a><\/p>","venueId":"400-de-la-commune-marche-des-eclusiers"},{"year":2026,"month":6,"theme":"Tarot","eventUrl":"https://puzzledpint.org/events/june-2026/","bar":"Pub St-Paul","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: [FB LINK]<\/p>","venueId":"124-paul-pub-st-paul"},{"year":2026,"month":7,"theme":"Gulliver’s Travels","eventUrl":"https://puzzledpint.org/events/july-2026/","bar":"Pub Île Noire","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can:&nbsp;<a href=\"https://www.facebook.com/events/1096067346324309\">https://www.facebook.com/events/1096067346324309<\/a><\/p>","venueId":"1649-denis-pub-l-ile-noire"},{"year":2026,"month":8,"theme":"Cathedrals","eventUrl":"https://puzzledpint.org/events/august-2026/","bar":"Chez Baptiste","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1775817700242639\">https://www.facebook.com/events/1775817700242639<\/a><\/p>","venueId":"1045-mont-royal-chez-baptiste"},{"year":2026,"month":9,"theme":"Orchestra","eventUrl":"https://puzzledpint.org/events/september-2026/","bar":"Nestor","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1407405778009255\">https://www.facebook.com/events/1407405778009255<\/a><\/p>","venueId":"6289-hubert-nestor"},{"year":2026,"month":10,"theme":"Calvin & Hobbes","eventUrl":"https://puzzledpint.org/events/october-2026/","bar":"Abreuvoir Bar et Terrasse","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/2037856516932335\">https://www.facebook.com/events/2037856516932335<\/a><\/p>","venueId":"403-ontario-abreuvoir-bar-et-terrasse"},{"year":2026,"month":11,"theme":"Game Changer","eventUrl":"https://puzzledpint.org/events/november-2026/","bar":"Siboire Saint-Laurent","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1023820483479277\">https://www.facebook.com/events/1023820483479277<\/a><\/p>","venueId":"5101-laurent-siboire-saint-laurent"},{"year":2026,"month":12,"theme":"Taskmaster","eventUrl":"https://puzzledpint.org/events/december-2026/","bar":"Quartier aux Belles Guelles (St Grégoire)","startTime":"06:00 pm","stopTime":"09:00 pm","notesHtml":"<p>Please RSVP here if you can: <a href=\"https://www.facebook.com/events/1024582080036736\">https://www.facebook.com/events/1024582080036736<\/a><\/p>","venueId":"5579-christophe-colomb-aux-quartiers-belle-gueule"}]}</script>
@@ -1273,8 +1870,84 @@
         playTimerId: null,
         activeVenueId: null,
         activeEventKey: null,
-        pulseVenueId: null
+        pulseVenueId: null,
+        mobileView: "map",
+        mobileTimelineOpen: false
       };
+
+      const appShellEl = document.getElementById("appShell");
+      const mobileNavMapBtn = document.getElementById("mobileNavMap");
+      const mobileNavListBtn = document.getElementById("mobileNavList");
+      const mobileListCountEl = document.getElementById("mobileListCount");
+      const mobileSearchChipEl = document.getElementById("mobileSearchChip");
+      const mobileSearchChipTextEl = document.getElementById("mobileSearchChipText");
+      const mobileClearSearchChipBtn = document.getElementById("mobileClearSearchChip");
+      const mobileMapFabRowEl = document.getElementById("mobileMapFabRow");
+      const mobileTimelineToggleBtn = document.getElementById("mobileTimelineToggle");
+      const mobileTimelineDrawerEl = document.getElementById("mobileTimelineDrawer");
+      const mobileTimelineCloseBtn = document.getElementById("mobileTimelineClose");
+      const mobileTimelineSliderEl = document.getElementById("mobileTimelineSlider");
+      const mobileTimelineMinLabelEl = document.getElementById("mobileTimelineMinLabel");
+      const mobileTimelineMaxLabelEl = document.getElementById("mobileTimelineMaxLabel");
+      const mobileStepBadgeEl = document.getElementById("mobileStepBadge");
+      const mobilePlayHistoryBtn = document.getElementById("mobilePlayHistoryBtn");
+      const mobilePlayIconEl = document.getElementById("mobilePlayIcon");
+      const mobilePlayLabelEl = document.getElementById("mobilePlayLabel");
+      const mobileResetViewBtn = document.getElementById("mobileResetViewBtn");
+      const mobileFitBtn = document.getElementById("mobileFitBtn");
+
+      function isMobileViewport() {
+        return window.innerWidth <= 860;
+      }
+
+      function isTouchLikeDevice() {
+        return Boolean(window.matchMedia && window.matchMedia("(hover: none)").matches);
+      }
+
+      function setMobileTimelineOpen(isOpen) {
+        state.mobileTimelineOpen = Boolean(isOpen);
+        if (mobileTimelineDrawerEl) {
+          mobileTimelineDrawerEl.classList.toggle("is-open", state.mobileTimelineOpen);
+        }
+        if (mobileMapFabRowEl) {
+          mobileMapFabRowEl.classList.toggle("is-hidden", state.mobileTimelineOpen);
+        }
+        if (mobileTimelineToggleBtn) {
+          mobileTimelineToggleBtn.setAttribute("aria-expanded", String(state.mobileTimelineOpen));
+        }
+      }
+
+      function setMobileView(nextView) {
+        state.mobileView = nextView === "list" ? "list" : "map";
+        if (appShellEl) {
+          appShellEl.dataset.mobileView = state.mobileView;
+        }
+        const isMap = state.mobileView === "map";
+        if (mobileNavMapBtn) {
+          mobileNavMapBtn.classList.toggle("active", isMap);
+          mobileNavMapBtn.setAttribute("aria-pressed", String(isMap));
+        }
+        if (mobileNavListBtn) {
+          mobileNavListBtn.classList.toggle("active", !isMap);
+          mobileNavListBtn.setAttribute("aria-pressed", String(!isMap));
+        }
+        if (isMap) {
+          map.invalidateSize();
+          window.requestAnimationFrame(function () {
+            map.invalidateSize();
+          });
+        } else {
+          setMobileTimelineOpen(false);
+        }
+      }
+
+      function syncMobileSearchChip() {
+        const trimmed = state.searchQuery.trim();
+        if (mobileSearchChipEl && mobileSearchChipTextEl) {
+          mobileSearchChipEl.classList.toggle("visible", trimmed.length > 0);
+          mobileSearchChipTextEl.textContent = trimmed ? 'Search: "' + trimmed + '"' : "";
+        }
+      }
 
       // Shared Puzzled Pint theme sync (localStorage key: puzzled-pint-theme)
       const THEME_STORAGE_KEY = "puzzled-pint-theme";
@@ -1364,6 +2037,15 @@
 
       const markersLayer = L.layerGroup().addTo(map);
       const markerByVenueId = new Map();
+
+      map.on("popupopen", function (popupEvent) {
+        if (isMobileViewport()) {
+          setMobileTimelineOpen(false);
+        }
+        if (isTouchLikeDevice() && popupEvent.popup && popupEvent.popup._source) {
+          popupEvent.popup._source.closeTooltip();
+        }
+      });
 
       function escapeHtml(text) {
         return String(text || "")
@@ -1698,23 +2380,45 @@
         const minLabel = document.getElementById("timelineMinLabel");
         const maxLabel = document.getElementById("timelineMaxLabel");
         const poolLen = yearPool.length;
+        const maxStr = String(Math.max(1, poolLen));
 
         slider.min = "1";
-        slider.max = String(Math.max(1, poolLen));
+        slider.max = maxStr;
+        if (mobileTimelineSliderEl) {
+          mobileTimelineSliderEl.min = "1";
+          mobileTimelineSliderEl.max = maxStr;
+        }
 
         if (poolLen > 0) {
           const firstEvent = yearPool[0];
           const lastEvent = yearPool[poolLen - 1];
-          minLabel.textContent = firstEvent.monthShort + " " + firstEvent.year;
-          maxLabel.textContent = lastEvent.monthShort + " " + lastEvent.year;
+          const minText = firstEvent.monthShort + " " + firstEvent.year;
+          const maxText = lastEvent.monthShort + " " + lastEvent.year;
+          minLabel.textContent = minText;
+          maxLabel.textContent = maxText;
+          if (mobileTimelineMinLabelEl) {
+            mobileTimelineMinLabelEl.textContent = minText;
+          }
+          if (mobileTimelineMaxLabelEl) {
+            mobileTimelineMaxLabelEl.textContent = maxText;
+          }
         } else {
           minLabel.textContent = "";
           maxLabel.textContent = "";
+          if (mobileTimelineMinLabelEl) {
+            mobileTimelineMinLabelEl.textContent = "";
+          }
+          if (mobileTimelineMaxLabelEl) {
+            mobileTimelineMaxLabelEl.textContent = "";
+          }
         }
 
         if (poolLen === 0) {
           state.timelineStep = 0;
           slider.value = "1";
+          if (mobileTimelineSliderEl) {
+            mobileTimelineSliderEl.value = "1";
+          }
           return;
         }
 
@@ -1738,7 +2442,11 @@
             state.timelineStep = poolLen;
           }
         }
-        slider.value = String(state.timelineStep);
+        const valueStr = String(state.timelineStep);
+        slider.value = valueStr;
+        if (mobileTimelineSliderEl) {
+          mobileTimelineSliderEl.value = valueStr;
+        }
       }
 
       function getVisibleEvents(yearPool) {
@@ -1770,15 +2478,23 @@
         const slider = document.getElementById("timelineSlider");
         const stepBadge = document.getElementById("stepBadge");
         const poolLen = yearPool.length;
-        slider.value = String(Math.max(1, state.timelineStep));
+        const sliderValueStr = String(Math.max(1, state.timelineStep));
+        slider.value = sliderValueStr;
+        if (mobileTimelineSliderEl) {
+          mobileTimelineSliderEl.value = sliderValueStr;
+        }
+
+        let badgeText = "All Events";
+        let fabText = "\u23F1 Timeline";
+        let isFilteredStep = false;
 
         if (poolLen === 0) {
-          stepBadge.textContent = "0 Events";
+          badgeText = "0 Events";
         } else if (state.timelineAtEnd || state.timelineStep >= poolLen) {
-          stepBadge.textContent = "All Events";
+          badgeText = "All Events";
         } else {
           const current = yearPool[state.timelineStep - 1];
-          stepBadge.textContent =
+          badgeText =
             current.monthShort +
             " " +
             current.year +
@@ -1787,6 +2503,25 @@
             "/" +
             poolLen +
             ")";
+          fabText =
+            (state.isPlaying ? "\u23F8 " : "\u23F1 ") +
+            current.monthShort +
+            " " +
+            current.year;
+          isFilteredStep = true;
+        }
+
+        if (state.isPlaying && !isFilteredStep) {
+          fabText = "\u23F8 Playing";
+        }
+
+        stepBadge.textContent = badgeText;
+        if (mobileStepBadgeEl) {
+          mobileStepBadgeEl.textContent = badgeText;
+        }
+        if (mobileTimelineToggleBtn) {
+          mobileTimelineToggleBtn.textContent = fabText;
+          mobileTimelineToggleBtn.classList.toggle("is-active", isFilteredStep || state.isPlaying);
         }
       }
 
@@ -1838,15 +2573,19 @@
             zIndexOffset: isSelected ? 900 : visits.length > 1 ? 300 : 100
           });
 
-          const visitLabel = visits.length === 1 ? visits[0].monthName + " " + visits[0].year : visits.length + " visits";
-          marker.bindTooltip(escapeHtml(venue.venueName) + " &bull; " + visitLabel, {
-            direction: "top",
-            offset: [0, -Math.round(size / 2)]
-          });
+          if (!isTouchLikeDevice()) {
+            const visitLabel = visits.length === 1 ? visits[0].monthName + " " + visits[0].year : visits.length + " visits";
+            marker.bindTooltip(escapeHtml(venue.venueName) + " &bull; " + visitLabel, {
+              direction: "top",
+              offset: [0, -Math.round(size / 2)]
+            });
+          }
 
           marker.bindPopup(buildPopupHtml(venue, visits), {
             maxWidth: 360,
-            minWidth: 310
+            minWidth: 250,
+            autoPanPaddingTopLeft: isMobileViewport() ? L.point(14, 78) : L.point(14, 16),
+            autoPanPaddingBottomRight: isMobileViewport() ? L.point(14, 76) : L.point(14, 24)
           });
 
           marker.on("click", function () {
@@ -1919,7 +2658,7 @@
             .join("");
         }
 
-        // Update footer stats
+        // Update footer stats and mobile badges
         const venueCount = groupedByVenue.size;
         document.getElementById("footerStats").innerHTML =
           "Showing <strong>" +
@@ -1931,6 +2670,10 @@
           " venue" +
           (venueCount === 1 ? "" : "s") +
           ")";
+        if (mobileListCountEl) {
+          mobileListCountEl.textContent = String(visibleEvents.length);
+        }
+        syncMobileSearchChip();
 
         updateTimelineUi(yearPool);
 
@@ -1963,7 +2706,21 @@
           return;
         }
         const bounds = L.latLngBounds(coords);
-        map.fitBounds(bounds, { padding: [46, 46], maxZoom: 15, animate: true });
+        const pad = isMobileViewport() ? [26, 26] : [46, 46];
+        map.fitBounds(bounds, { padding: pad, maxZoom: 15, animate: true });
+      }
+
+      function syncPlayButtons() {
+        const iconHtml = state.isPlaying ? "&#9208;" : "&#9654;";
+        const labelText = state.isPlaying ? "Pause" : "Play History";
+        document.getElementById("playIcon").innerHTML = iconHtml;
+        document.getElementById("playLabel").textContent = labelText;
+        if (mobilePlayIconEl) {
+          mobilePlayIconEl.innerHTML = iconHtml;
+        }
+        if (mobilePlayLabelEl) {
+          mobilePlayLabelEl.textContent = labelText;
+        }
       }
 
       function stopPlayback() {
@@ -1972,8 +2729,8 @@
           clearInterval(state.playTimerId);
           state.playTimerId = null;
         }
-        document.getElementById("playIcon").innerHTML = "&#9654;";
-        document.getElementById("playLabel").textContent = "Play History";
+        syncPlayButtons();
+        updateTimelineUi(getYearFilteredEvents());
       }
 
       function startPlayback() {
@@ -1987,8 +2744,7 @@
           state.timelineCutoffYm = eventYm(initialPool[0]);
         }
         state.isPlaying = true;
-        document.getElementById("playIcon").innerHTML = "&#9208;";
-        document.getElementById("playLabel").textContent = "Pause";
+        syncPlayButtons();
         map.closePopup();
 
         function stepForward() {
@@ -2062,20 +2818,23 @@
         renderAll();
       });
 
-      clearSearchBtn.addEventListener("click", function () {
+      function handleClearSearch() {
         searchInput.value = "";
         state.searchQuery = "";
         clearSearchBtn.classList.remove("visible");
         renderAll({ fitBounds: true });
-      });
+      }
 
-      document.getElementById("timelineSlider").addEventListener("input", function (evt) {
-        stopPlayback();
+      function handleTimelineInput(evt) {
+        const requestedStep = parseInt(evt.target.value, 10);
+        if (state.isPlaying) {
+          stopPlayback();
+        }
         const yearPool = getYearFilteredEvents();
-        if (yearPool.length === 0) {
+        if (yearPool.length === 0 || Number.isNaN(requestedStep)) {
           return;
         }
-        state.timelineStep = Math.min(parseInt(evt.target.value, 10), yearPool.length);
+        state.timelineStep = Math.max(1, Math.min(requestedStep, yearPool.length));
         const current = yearPool[state.timelineStep - 1];
         state.timelineAtEnd = state.timelineStep >= yearPool.length;
         state.timelineCutoffYm = current ? eventYm(current) : null;
@@ -2083,17 +2842,17 @@
         state.activeVenueId = current ? current.venueId : null;
         state.activeEventKey = current ? eventKey(current) : null;
         renderAll();
-      });
+      }
 
-      document.getElementById("playHistoryBtn").addEventListener("click", function () {
+      function handlePlayToggle() {
         if (state.isPlaying) {
           stopPlayback();
         } else {
           startPlayback();
         }
-      });
+      }
 
-      document.getElementById("resetViewBtn").addEventListener("click", function () {
+      function handleResetView() {
         stopPlayback();
         state.selectedYears.clear();
         state.searchQuery = "";
@@ -2108,9 +2867,82 @@
         syncYearPillUi();
         map.closePopup();
         renderAll({ fitBounds: true });
+      }
+
+      clearSearchBtn.addEventListener("click", handleClearSearch);
+
+      document.getElementById("timelineSlider").addEventListener("input", handleTimelineInput);
+
+      document.getElementById("playHistoryBtn").addEventListener("click", handlePlayToggle);
+
+      document.getElementById("resetViewBtn").addEventListener("click", handleResetView);
+
+      document.getElementById("fitAllBtn").addEventListener("click", function () {
+        if (isMobileViewport() && state.mobileView !== "map") {
+          setMobileView("map");
+          window.setTimeout(fitVisibleMarkers, 60);
+          return;
+        }
+        fitVisibleMarkers();
       });
 
-      document.getElementById("fitAllBtn").addEventListener("click", fitVisibleMarkers);
+      if (mobileNavMapBtn) {
+        mobileNavMapBtn.addEventListener("click", function () {
+          setMobileView("map");
+        });
+      }
+
+      if (mobileNavListBtn) {
+        mobileNavListBtn.addEventListener("click", function () {
+          setMobileView("list");
+        });
+      }
+
+      if (mobileClearSearchChipBtn) {
+        mobileClearSearchChipBtn.addEventListener("click", handleClearSearch);
+      }
+
+      if (mobileTimelineToggleBtn) {
+        mobileTimelineToggleBtn.addEventListener("click", function () {
+          const nextOpen = !state.mobileTimelineOpen;
+          if (nextOpen) {
+            map.closePopup();
+          }
+          setMobileTimelineOpen(nextOpen);
+        });
+      }
+
+      if (mobileTimelineCloseBtn) {
+        mobileTimelineCloseBtn.addEventListener("click", function () {
+          setMobileTimelineOpen(false);
+        });
+      }
+
+      if (mobileFitBtn) {
+        mobileFitBtn.addEventListener("click", fitVisibleMarkers);
+      }
+
+      if (mobileTimelineSliderEl) {
+        mobileTimelineSliderEl.addEventListener("input", handleTimelineInput);
+      }
+
+      if (mobilePlayHistoryBtn) {
+        mobilePlayHistoryBtn.addEventListener("click", handlePlayToggle);
+      }
+
+      if (mobileResetViewBtn) {
+        mobileResetViewBtn.addEventListener("click", handleResetView);
+      }
+
+      window.addEventListener("resize", function () {
+        map.invalidateSize();
+      });
+
+      window.addEventListener("orientationchange", function () {
+        window.setTimeout(function () {
+          map.invalidateSize();
+        }, 120);
+      });
 
       document.getElementById("eventList").addEventListener("click", function (evt) {
         const card = evt.target.closest(".event-card");
@@ -2124,9 +2956,22 @@
         highlightSidebarCard();
 
         const marker = markerByVenueId.get(venueId);
-        if (marker) {
+        if (!marker) {
+          return;
+        }
+        if (isMobileViewport()) {
+          setMobileView("map");
+          setMobileTimelineOpen(false);
+          window.setTimeout(function () {
+            map.invalidateSize();
+            map.setView(marker.getLatLng(), Math.max(map.getZoom(), 14), { animate: true });
+            window.setTimeout(function () {
+              marker.openPopup();
+            }, 180);
+          }, 40);
+        } else {
           map.setView(marker.getLatLng(), Math.max(map.getZoom(), 14), { animate: true });
-          setTimeout(function () {
+          window.setTimeout(function () {
             marker.openPopup();
           }, 180);
         }
@@ -2139,8 +2984,8 @@
           yearCounts[event.year] += 1;
         }
       });
-      document.getElementById("totalEventsBadge").textContent =
-        allEvents.length + " Monthly Events";
+      document.getElementById("totalEventsBadge").innerHTML =
+        allEvents.length + '<span class="count-badge-word"> Monthly Events</span>';
       document.getElementById("pillAll").textContent = "All (" + allEvents.length + ")";
       ALL_YEARS.forEach(function (year) {
         const pillEl = document.getElementById("pill" + year);

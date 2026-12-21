@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Puzzled Pint — On the Verge of Summer (Calvin &amp; Hobbes)</title>
+    <meta
+      name="description"
+      content="Interactive 3×3 dot-grid pairing board with ghost previews, overlap conflict warnings, Susie's 10-letter strip, Calvin's 6+2 answer blanks, optional checker, and confirmed Reveal Answer."
+    />
+    <script>
+      (function applyInitialTheme() {
+        try {
+          var savedTheme = window.localStorage.getItem('puzzled-pint-theme');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme =
+            savedTheme === 'dark' || savedTheme === 'light'
+              ? savedTheme
+              : prefersDark
+                ? 'dark'
+                : 'light';
+        } catch (storageError) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="app-header">
+        <div class="header-meta-row">
+          <div class="set-badge-group">
+            <a class="back-link" href="../">&#x2190; All Puzzles</a>
+            <span class="set-pill">Puzzled Pint</span>
+            <span class="set-meta">Oct 2026 &middot; Calvin &amp; Hobbes &middot; Location</span>
+            <span
+              class="pint-rating"
+              role="img"
+              aria-label="Difficulty: 2 out of 5 pints"
+              title="Difficulty: 2 of 5 pints"
+            >
+              <svg viewBox="0 0 14 18" class="pint-icon is-filled" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon is-filled" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+            </span>
+          </div>
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            class="theme-switch"
+            role="switch"
+            aria-label="Toggle dark mode"
+            aria-checked="false"
+          >
+            <span class="theme-switch-thumb" aria-hidden="true"></span>
+            <span class="theme-switch-opt" data-part="light">&#x2600; Light</span>
+            <span class="theme-switch-opt" data-part="dark">&#x263E; Dark</span>
+          </button>
+        </div>
+
+        <div class="title-block">
+          <h1 class="puzzle-title">On the Verge of Summer</h1>
+          <a
+            class="official-pdf-link"
+            href="https://puzzledpint.org/wp-content/uploads/2025/12/CalvinHobbes_Location.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official Puzzle PDF &#x2197;
+          </a>
+        </div>
+
+        <p class="flavor-text">
+          &ldquo;Just one more test to get through and it&rsquo;s summertime! I tried to copy off
+          of Susie but she caught me peeking and covered up her paper so I only saw half of her
+          answers. I peeked again later and saw the other half, but I can&rsquo;t remember how they
+          pair up.&rdquo;
+        </p>
+      </header>
+
+      <section class="card board-card" aria-label="Interactive 3 by 3 dot-grid pairing board">
+        <div class="toolbar">
+          <div class="status-pills" aria-live="polite">
+            <span id="pair-progress-pill" class="progress-pill">0 / 10 paired</span>
+            <span id="overlap-count-pill" class="overlap-pill" hidden>0 overlaps</span>
+          </div>
+
+          <div class="toolbar-actions">
+            <button id="undo-btn" type="button" class="btn btn-secondary btn-compact" disabled>
+              &#x21B6; Undo
+            </button>
+            <button id="redo-btn" type="button" class="btn btn-secondary btn-compact" disabled>
+              &#x21B7; Redo
+            </button>
+            <button id="reset-all-btn" type="button" class="btn btn-secondary btn-compact">
+              Reset
+            </button>
+            <button id="reveal-answer-btn" type="button" class="btn btn-accent btn-compact">
+              Reveal Answer
+            </button>
+          </div>
+        </div>
+
+        <div class="options-bar">
+          <label class="tool-toggle" for="dim-used-toggle">
+            <input id="dim-used-toggle" type="checkbox" checked />
+            <span>Dim paired right pieces</span>
+          </label>
+          <label class="tool-toggle" for="show-right-labels-toggle">
+            <input id="show-right-labels-toggle" type="checkbox" checked />
+            <span>Show right piece tags (R1&ndash;R10)</span>
+          </label>
+          <div class="stroke-legend" aria-label="Stroke color legend">
+            <span class="legend-item">
+              <span class="legend-swatch swatch-ink" aria-hidden="true"></span>
+              Left half (given)
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch swatch-blue" aria-hidden="true"></span>
+              Right half (overlay)
+            </span>
+          </div>
+        </div>
+
+        <div id="overlap-banner" class="error-banner" role="alert" aria-live="assertive" hidden>
+          <span id="overlap-banner-text" class="error-message"></span>
+        </div>
+
+        <div id="selection-status" class="selection-status" aria-live="polite">
+          Select or drag a piece from either column to pair halves. Hover or focus a candidate to
+          preview the overlay.
+        </div>
+
+        <div class="pairing-board" id="pairing-board">
+          <div class="board-column" aria-label="Left numbered halves 1 through 10">
+            <div class="column-heading-row">
+              <h2 class="column-heading">Left Halves (1&ndash;10)</h2>
+              <span class="column-sub">Given ink strokes</span>
+            </div>
+            <div id="left-grid" class="piece-grid" role="group" aria-label="Numbered left halves 1 to 10"></div>
+          </div>
+
+          <div class="board-divider" aria-hidden="true"></div>
+
+          <div class="board-column" aria-label="Right unnumbered halves R1 through R10">
+            <div class="column-heading-row">
+              <h2 class="column-heading">Right Halves</h2>
+              <span class="column-sub">Blue overlay pieces</span>
+            </div>
+            <div id="right-grid" class="piece-grid" role="group" aria-label="Unnumbered right halves"></div>
+          </div>
+        </div>
+
+        <p class="controls-hint">
+          Click a Left slot and a Right piece (in either order) to pair, or drag a Right piece onto
+          a Left slot. Drag a paired Left slot onto another Left slot to move or swap. Use arrow
+          keys + <kbd>Enter</kbd>/<kbd>Space</kbd> to pair, <kbd>Backspace</kbd>/<kbd>Delete</kbd>
+          to unpair, and <kbd>Escape</kbd> to clear selection.
+        </p>
+      </section>
+
+      <section class="card susie-card" aria-label="Susie's decoded 10-letter strip">
+        <div class="section-header-row">
+          <h2 class="section-heading">Susie&rsquo;s Decoded Letters (1&ndash;10)</h2>
+          <button id="clear-susie-btn" type="button" class="btn btn-secondary btn-compact">
+            Clear Letters
+          </button>
+        </div>
+        <p class="section-copy">
+          Read off the letter formed by each paired 3&times;3 dot grid above and type it in the
+          matching numbered box.
+        </p>
+        <div
+          id="susie-strip"
+          class="susie-strip"
+          role="group"
+          aria-label="Ten editable letter boxes for Susie's decoded message"
+        ></div>
+      </section>
+
+      <section class="card answer-card" aria-label="Calvin's bottom flavor text and final answer blanks">
+        <div class="bottom-flavor">
+          <p>
+            &ldquo;Susie is obviously writing down all the wrong answers, so as long as I
+            <strong>do the opposite</strong> of her, I&rsquo;ll be guaranteed an A+!
+          </p>
+          <p>
+            Luckily, if this doesn&rsquo;t work out, I have a surefire, 100% foolproof strategy to
+            get through this schoolwork in no time!&rdquo;
+          </p>
+        </div>
+
+        <div
+          id="answer-blanks"
+          class="answer-blanks-wrap"
+          role="group"
+          aria-label="Final answer grouped as 6 letters and 2 letters"
+        >
+          <div class="answer-word" data-word-len="6" aria-label="First word, 6 letters"></div>
+          <span class="answer-word-gap" aria-hidden="true"></span>
+          <div class="answer-word" data-word-len="2" aria-label="Second word, 2 letters"></div>
+        </div>
+
+        <div class="answer-actions-row">
+          <button id="check-answer-btn" type="button" class="btn btn-primary btn-compact">
+            Check Answer
+          </button>
+          <button id="clear-answer-btn" type="button" class="btn btn-secondary btn-compact">
+            Clear Answer
+          </button>
+        </div>
+
+        <div id="answer-feedback" class="answer-feedback" role="status" aria-live="polite" hidden></div>
+
+        <div id="solution-callout" class="solution-callout" hidden></div>
+      </section>
+
+      <footer class="app-footer">
+        <span>&copy; 2026 CC BY-NC-SA Intl. 4.0 Caleb Carvalho (Boston, MA)</span>
+        <span class="footer-sep">&middot;</span>
+        <a
+          class="footer-link"
+          href="https://puzzledpint.org/wp-content/uploads/2025/12/CalvinHobbes_Location.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Source PDF &#x2197;
+        </a>
+      </footer>
+    </main>
+
+    <div id="drag-ghost" class="drag-ghost" aria-hidden="true" hidden></div>
+
+    <dialog
+      id="answer-modal"
+      class="answer-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="answer-modal-title"
+    >
+      <div class="dialog-inner">
+        <h2 id="answer-modal-title" class="dialog-title">Reveal Puzzle Answer?</h2>
+        <p class="dialog-copy">
+          Are you sure you want to reveal the verified solution? Confirming will fill in all 10
+          verified pairings, Susie&rsquo;s 10 decoded letters, and the final 6+2 answer blanks,
+          along with a brief explanation. You can press <strong>Undo</strong> afterward to restore
+          your previous work.
+        </p>
+        <div class="dialog-actions">
+          <button id="modal-cancel-btn" type="button" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button id="modal-confirm-btn" type="button" class="btn btn-accent">
+            Confirm &amp; Reveal
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

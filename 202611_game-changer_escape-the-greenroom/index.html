@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Puzzled Pint — Escape the Greenroom (Game Changer)</title>
+    <meta
+      name="description"
+      content="Interactive 15×15 nonogram maze with readable letters, route tracer, Look in the Dark view, pin strip, and confirmed Reveal Answer."
+    />
+    <script>
+      (function applyInitialTheme() {
+        try {
+          var savedTheme = window.localStorage.getItem('puzzled-pint-theme');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme =
+            savedTheme === 'dark' || savedTheme === 'light'
+              ? savedTheme
+              : prefersDark
+                ? 'dark'
+                : 'light';
+        } catch (storageError) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="app-header">
+        <div class="header-meta-row">
+          <div class="set-badge-group">
+            <span class="set-pill">Puzzled Pint</span>
+            <span class="set-meta">Nov 2026 &middot; Game Changer &middot; Main Set 4</span>
+            <span
+              class="pint-rating"
+              role="img"
+              aria-label="Difficulty: 3 out of 5 pints"
+              title="Difficulty: 3 of 5 pints"
+            >
+              <svg viewBox="0 0 14 18" class="pint-icon is-filled" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon is-filled" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon is-filled" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+              <svg viewBox="0 0 14 18" class="pint-icon" aria-hidden="true">
+                <path d="M2 2h10l-1.3 14H3.3L2 2z" />
+              </svg>
+            </span>
+          </div>
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            class="theme-switch"
+            role="switch"
+            aria-label="Toggle dark mode"
+            aria-checked="false"
+          >
+            <span class="theme-switch-thumb" aria-hidden="true"></span>
+            <span class="theme-switch-opt" data-part="light">&#x2600; Light</span>
+            <span class="theme-switch-opt" data-part="dark">&#x263E; Dark</span>
+          </button>
+        </div>
+
+        <div class="title-block">
+          <h1 class="puzzle-title">ESCAPE THE GREENROOM</h1>
+          <a
+            class="official-pdf-link"
+            href="https://puzzledpint.org/wp-content/uploads/2025/12/GameChanger_MainSet4.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official Puzzle PDF &#x2197;
+          </a>
+        </div>
+
+        <p class="flavor-text">
+          Now our players are trapped in the greenroom and must escape. Once they map out the
+          <strong>shortest possible escape route</strong>, they must
+          <strong>look in the dark to spot any missing clues.</strong>
+        </p>
+      </header>
+
+      <section class="card board-card" aria-label="Interactive 15 by 15 nonogram maze">
+        <div class="toolbar">
+          <div class="tool-selector" role="radiogroup" aria-label="Active drawing tool">
+            <button
+              id="tool-shade-btn"
+              type="button"
+              class="tool-btn is-active"
+              data-tool="shade"
+              role="radio"
+              aria-checked="true"
+            >
+              <span class="tool-swatch swatch-shade" aria-hidden="true"></span>
+              <span>Shade / Wall</span>
+            </button>
+            <button
+              id="tool-open-btn"
+              type="button"
+              class="tool-btn"
+              data-tool="open"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="tool-swatch swatch-open" aria-hidden="true"></span>
+              <span>Open Dot</span>
+            </button>
+            <button
+              id="tool-route-btn"
+              type="button"
+              class="tool-btn"
+              data-tool="route"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="tool-swatch swatch-route" aria-hidden="true"></span>
+              <span>Trace Route</span>
+            </button>
+            <button
+              id="tool-pin-btn"
+              type="button"
+              class="tool-btn"
+              data-tool="pin"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="tool-swatch swatch-pin" aria-hidden="true"></span>
+              <span>Pin Square</span>
+            </button>
+            <button
+              id="tool-pan-btn"
+              type="button"
+              class="tool-btn"
+              data-tool="pan"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="tool-swatch swatch-pan" aria-hidden="true"></span>
+              <span>Pan / Scroll</span>
+            </button>
+          </div>
+
+          <div class="toolbar-group toolbar-actions">
+            <button id="undo-btn" type="button" class="btn btn-secondary btn-compact" disabled>
+              &#x21B6; Undo
+            </button>
+            <button id="redo-btn" type="button" class="btn btn-secondary btn-compact" disabled>
+              &#x21B7; Redo
+            </button>
+            <button id="reset-btn" type="button" class="btn btn-secondary btn-compact">
+              Reset
+            </button>
+            <button id="show-answer-btn" type="button" class="btn btn-accent btn-compact">
+              Show Answer
+            </button>
+          </div>
+        </div>
+
+        <div class="options-bar">
+          <div class="options-group">
+            <label class="option-toggle" for="look-dark-toggle">
+              <input id="look-dark-toggle" type="checkbox" />
+              <span>Look in the Dark</span>
+            </label>
+            <label class="option-toggle" for="circle-style-toggle">
+              <input id="circle-style-toggle" type="checkbox" />
+              <span>Circle style</span>
+            </label>
+            <label class="option-toggle" for="step-numbers-toggle">
+              <input id="step-numbers-toggle" type="checkbox" />
+              <span>Route numbers</span>
+            </label>
+            <div id="zoom-selector" class="zoom-selector" role="group" aria-label="Board zoom level">
+              <span class="zoom-label">Zoom</span>
+              <button type="button" class="zoom-btn is-active" data-zoom="1" aria-pressed="true">1&times;</button>
+              <button type="button" class="zoom-btn" data-zoom="1.5" aria-pressed="false">1.5&times;</button>
+              <button type="button" class="zoom-btn" data-zoom="2" aria-pressed="false">2&times;</button>
+            </div>
+          </div>
+          <div class="status-chips">
+            <span id="shaded-chip" class="progress-chip" aria-live="polite">0 / 117 walls</span>
+            <span id="lines-chip" class="progress-chip" aria-live="polite">0 / 30 clues</span>
+            <span id="error-chip" class="progress-chip is-error" aria-live="polite" hidden>0 errors</span>
+          </div>
+        </div>
+
+        <p class="board-hint">
+          Left-click or drag to apply the active tool. Right-click (or Ctrl+click) toggles an open corridor dot. Click any row or column clue to pin a ruler guide.
+          <span class="board-hint-keys">Keyboard: Arrow keys move, Space/Enter applies tool, X or . marks open, Backspace/Delete clears, Cmd/Ctrl+Z undoes, Escape clears transient states.</span>
+        </p>
+
+        <div id="landscape-tip" class="landscape-tip" role="note">
+          <span class="landscape-tip-text">&#x21BB; Tip: Rotate to landscape or use 1.5&times; / 2&times; zoom for larger cells.</span>
+          <button
+            id="landscape-tip-dismiss"
+            type="button"
+            class="landscape-tip-dismiss"
+            aria-label="Dismiss landscape tip"
+          >&times;</button>
+        </div>
+
+        <div id="board-scroll" class="board-scroll" tabindex="-1">
+          <div id="puzzle-frame" class="puzzle-frame" data-zoom="1">
+            <div class="entry-arrow-wrap" aria-hidden="true">
+              <svg class="green-arrow" viewBox="0 0 36 36">
+                <line x1="4" y1="4" x2="26" y2="26" stroke="#86c57a" stroke-width="5.5" stroke-linecap="butt" />
+                <polygon points="32,32 16,28 28,16" fill="#86c57a" />
+              </svg>
+            </div>
+            <div id="grid-shell" class="grid-shell" role="grid" aria-label="15 by 15 Escape the Greenroom nonogram grid">
+              <!-- Populated by app.js -->
+            </div>
+            <svg id="route-svg" class="route-svg" aria-hidden="true"></svg>
+            <div class="exit-arrow-wrap" aria-hidden="true">
+              <svg class="green-arrow" viewBox="0 0 36 36">
+                <line x1="4" y1="4" x2="26" y2="26" stroke="#86c57a" stroke-width="5.5" stroke-linecap="butt" />
+                <polygon points="32,32 16,28 28,16" fill="#86c57a" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <div id="dark-strip-panel" class="strip-panel strip-dark" hidden>
+          <div class="strip-header">
+            <span class="strip-title">Look in the Dark &mdash; Shaded Letters (Reading Order)</span>
+            <span id="dark-strip-count" class="strip-count">0 letters</span>
+          </div>
+          <div id="dark-strip-text" class="strip-output" aria-live="polite"></div>
+        </div>
+
+        <div id="route-strip-panel" class="strip-panel strip-route" hidden>
+          <div class="strip-header">
+            <span class="strip-title">Traced Route</span>
+            <div class="strip-actions">
+              <span id="route-strip-count" class="strip-count">0 squares &middot; 0 steps</span>
+              <span id="route-warning-chip" class="strip-warning" hidden></span>
+              <button id="route-undo-btn" type="button" class="btn btn-secondary btn-mini">Pop Last</button>
+              <button id="route-clear-btn" type="button" class="btn btn-secondary btn-mini">Clear Route</button>
+            </div>
+          </div>
+          <div id="route-strip-text" class="strip-output" aria-live="polite"></div>
+        </div>
+
+        <div id="pin-strip-panel" class="strip-panel strip-pin" hidden>
+          <div class="strip-header">
+            <span class="strip-title">Pinned Squares (Reading Order)</span>
+            <div class="strip-actions">
+              <span id="pin-strip-count" class="strip-count">0 pinned</span>
+              <button id="pin-clear-btn" type="button" class="btn btn-secondary btn-mini">Clear Pins</button>
+            </div>
+          </div>
+          <div id="pin-strip-text" class="strip-output" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="revealed-answer-section" class="card revealed-card" aria-labelledby="revealed-heading" hidden></section>
+
+      <section class="card notes-card" aria-labelledby="notes-heading">
+        <div class="section-header">
+          <h2 id="notes-heading" class="section-title">Answer Scratchpad</h2>
+          <p class="section-sub">Your personal notes are styled in blue and saved automatically in this browser.</p>
+        </div>
+        <textarea
+          id="scratchpad-textarea"
+          class="scratchpad-textarea"
+          rows="3"
+          placeholder="Jot down observations, letter strings, or working ideas…"
+          aria-label="Personal answer scratchpad"
+        ></textarea>
+      </section>
+
+      <section class="card rules-card" aria-labelledby="rules-heading">
+        <h2 id="rules-heading" class="section-title">Rules</h2>
+        <p class="rules-text">
+          Lightly shade or place a circle in some squares in the grid so that the numbers next to each row and column match the number of squares. For example, a clue of 1 8 would mean one lightly shaded square, an unknown number of unshaded squares, and eight more lightly shaded squares.
+        </p>
+      </section>
+
+      <footer class="app-footer">
+        <p class="copyright-text">&copy; 2026 CC BY-NC-SA Intl. 4.0 Troy Dear (Ottawa, Canada)</p>
+        <div class="footer-links">
+          <a href="../" class="footer-link">&larr; All Puzzled Pint Apps</a>
+          <a
+            href="https://puzzledpint.org/wp-content/uploads/2025/12/GameChanger_MainSet4.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-link"
+          >
+            Official Puzzle PDF &#x2197;
+          </a>
+        </div>
+      </footer>
+    </main>
+
+    <div
+      id="answer-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="answer-modal-title"
+      aria-describedby="answer-modal-desc"
+      hidden
+    >
+      <div class="modal-card">
+        <h2 id="answer-modal-title" class="modal-title">Reveal the Answer?</h2>
+        <p id="answer-modal-desc" class="modal-body">
+          This will fill in the solved grid and intermediate stages on the board, and reveal the complete walkthrough and final answer for Escape the Greenroom. Clicking Hide Answer or Undo restores your previous work.
+        </p>
+        <div class="modal-actions">
+          <button id="answer-cancel-btn" type="button" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button id="answer-confirm-btn" type="button" class="btn btn-accent">
+            Confirm &amp; Reveal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

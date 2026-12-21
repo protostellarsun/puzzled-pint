@@ -69,7 +69,7 @@
     }
 
     main {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
       padding: 44px 20px 64px;
     }
@@ -308,15 +308,40 @@
     }
 
     @media (max-width: 640px) {
+      main {
+        padding: 24px 16px 48px;
+      }
+
       .compact-map-card {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
       }
 
+      .compact-map-meta {
+        justify-content: space-between;
+        width: 100%;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+
+      .compact-map-stats {
+        font-size: 0.69rem;
+        white-space: nowrap;
+      }
+
+      .compact-map-meta .open-cue {
+        font-size: 0.76rem;
+        padding: 2px 8px;
+      }
+
       .compact-map-thumb {
         width: 100%;
-        height: 68px;
+        height: 76px;
+      }
+
+      .compact-map-thumb svg {
+        overflow: visible;
       }
     }
 
@@ -326,6 +351,15 @@
       padding: 0;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: 20px;
+    }
+
+    .menu-list li {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
     }
 
     .menu-list li + li {
@@ -333,9 +367,10 @@
     }
 
     .menu-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: start;
       padding: 15px 12px;
       text-decoration: none;
       color: inherit;
@@ -349,12 +384,12 @@
     }
 
     .row-meta {
-      width: 14.5rem;
-      flex-shrink: 0;
+      min-width: 15.5rem;
       display: flex;
       align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 12px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
       padding-top: 2px;
     }
 
@@ -423,8 +458,14 @@
       overflow: hidden;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 660px) {
+      .menu-list,
+      .menu-list li {
+        display: block;
+      }
+
       .menu-row {
+        display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: 6px;
@@ -432,7 +473,9 @@
       }
 
       .row-meta {
+        min-width: 0;
         width: auto;
+        flex-wrap: nowrap;
         padding-top: 0;
       }
 
@@ -486,14 +529,23 @@
       </div>
       <div class="compact-map-thumb" aria-hidden="true">
         <svg viewBox="0 0 180 70">
-          <path d="M0 58 Q65 52 115 60 T180 54 L180 70 L0 70 Z" fill="rgba(59,130,246,0.22)" />
+          <path d="M-140 62 Q-65 56 0 58 Q65 52 115 60 T180 54 Q250 48 320 56 L320 76 L-140 76 Z" fill="rgba(59,130,246,0.22)" />
           <g stroke="rgba(128,120,108,0.34)" stroke-width="1" fill="none">
-            <path d="M10 10 L170 40" />
-            <path d="M6 28 L168 54" />
+            <path d="M-140 -14 L320 66" />
+            <path d="M-140 4 L320 78" />
+            <path d="M-140 24 L260 80" />
+            <path d="M-112 2 L-128 74" />
+            <path d="M-74 0 L-90 74" />
+            <path d="M-36 0 L-52 74" />
+            <path d="M0 2 L-16 74" />
             <path d="M36 4 L20 62" />
             <path d="M74 4 L58 64" />
             <path d="M114 6 L98 64" />
             <path d="M148 10 L136 60" />
+            <path d="M188 8 L174 68" />
+            <path d="M226 4 L212 72" />
+            <path d="M266 0 L250 74" />
+            <path d="M304 -2 L288 74" />
           </g>
           <g class="minimap-pin-group">
             <circle cx="38" cy="26" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.4" />
@@ -612,6 +664,36 @@
           theme: 'Taskmaster',
           dateCode: '2026 · 12',
           description: 'Interactive balloon-popping grid with live clue counts, ruler guides, and Study Result view.',
+        },
+        '202611_game-changer_escape-the-greenroom': {
+          title: 'Escape the Greenroom',
+          theme: 'Game Changer',
+          dateCode: '2026 · 11',
+          description: 'Interactive 15×15 nonogram maze with readable letters, route tracer, Look in the Dark view, square pin strip, and confirmed Reveal Answer.',
+        },
+        '202611_game-changer_like-my-coffee': {
+          title: 'Like My Coffee',
+          theme: 'Game Changer',
+          dateCode: '2026 · 11',
+          description: 'Interactive trait-matching board with exact PDF geometry, drag/click lines, synced prompts, crossing tools, and confirmed Reveal Answer.',
+        },
+        '202610_calvin-and-hobbes_location-on-the-verge-of-summer': {
+          title: '(Location) On the Verge of Summer',
+          theme: 'Calvin & Hobbes',
+          dateCode: '2026 · 10',
+          description: 'Interactive 3×3 dot-grid pairing board with ghost previews, overlap conflict warnings, Susie\'s 10-letter strip, Calvin\'s 6+2 answer blanks, optional checker, and confirmed Reveal Answer.',
+        },
+        '202610_calvin-and-hobbes_homicidal-psycho-jungle-cat': {
+          title: 'Homicidal Psycho Jungle Cat',
+          theme: 'Calvin & Hobbes',
+          dateCode: '2026 · 10',
+          description: 'Interactive 7×8 door maze with faithful SVG doors, multi-path tracing, 2-in-common rule checking, door trait inspector, answer blanks, scratchpad, and confirmed Show Answer.',
+        },
+        '202609_orchestra_reviews': {
+          title: '(Bonus) Reviews',
+          theme: 'Orchestra',
+          dateCode: '2026 · 09',
+          description: 'Interactive 16×16 word-search collision board with drag/click/keyboard line highlights, drowned-out letter badges, synced 2-column review pairs, and confirmed Reveal Answer.',
         },
       };
 
@@ -839,10 +921,18 @@
             });
 
           if (discovered.length > 0) {
-            renderMenu(discovered);
+            var seenFolders = {};
+            var combinedFolders = [];
+            fallbackFolders.concat(discovered).forEach(function (folderName) {
+              if (!seenFolders[folderName]) {
+                seenFolders[folderName] = true;
+                combinedFolders.push(folderName);
+              }
+            });
+            renderMenu(combinedFolders);
             discovered.forEach(function (folderName) {
               if (!KNOWN_APPS[folderName]) {
-                fetchSubfolderDescription(folderName, discovered);
+                fetchSubfolderDescription(folderName, combinedFolders);
               }
             });
           }
